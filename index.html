@@ -150,6 +150,7 @@ main.shake{animation:shake var(--d,.55s) ease-in-out}
 </div>
 
 <section id="vP">
+  <div class="card hide" id="daily"><div class="row" style="justify-content:space-between;align-items:center;margin:0"><div><b>Today’s puzzle</b><div class="sub" id="dsub" style="margin:2px 0 0"></div></div><button class="pill" id="dplay">Play</button></div></div>
   <details class="card" id="ld" open>
     <summary>Load a puzzle</summary>
     <label for="code">Paste a puzzle code from a friend</label>
@@ -700,7 +701,7 @@ function celebrate(){
 /* History */
 function loadHH(){try{return JSON.parse(localStorage.getItem('cw-hist')||'[]')||[]}catch(e){return[]}}
 function saveHH(h){try{localStorage.setItem('cw-hist',JSON.stringify(h))}catch(e){}}
-function rec(ms,n,gave){const h=loadHH();h.unshift({t:P.t||'Untitled puzzle',ts:Date.now(),ms,hints:n,level,gave:!!gave,code:enc(P)});saveHH(h.slice(0,100))}
+function rec(ms,n,gave){if(P&&P.dd)markDaily(P.dd,gave);const h=loadHH();h.unshift({t:P.t||'Untitled puzzle',ts:Date.now(),ms,hints:n,level,gave:!!gave,code:enc(P)});saveHH(h.slice(0,100))}
 function drawHist(){
   const h=loadHH(),st=$('stats'),box=$('hlist');st.innerHTML='';box.innerHTML='';
   $('hclr').classList.toggle('hide',!h.length);
@@ -928,6 +929,30 @@ function leaveTut(){
   putSnap(tutSnap);tutSnap=null;
 }
 drawTut();
+
+/* Daily puzzle: reads daily.json from the same site, { "2026-12-11": "<puzzle code>", ... } */
+let dailyData=null;
+const todayKey=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Paris'}).format(new Date());
+function dState(){try{return JSON.parse(localStorage.getItem('cw-daily')||'{}')||{}}catch(e){return{}}}
+function markDaily(k,gave){try{const o=dState();if(o[k]!=='solved')o[k]=gave?'gave':'solved';localStorage.setItem('cw-daily',JSON.stringify(o))}catch(e){}drawDaily()}
+function drawDaily(){
+  const k=todayKey(),code=dailyData&&typeof dailyData[k]==='string'&&dailyData[k];
+  $('daily').classList.toggle('hide',!code);
+  if(!code)return;
+  const st=dState()[k],dt=new Date(k+'T12:00:00').toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'});
+  $('dsub').textContent=dt+(st==='solved'?' · ✓ solved':st==='gave'?' · gave up':'');
+  $('dplay').textContent=st?'Play again':'Play';
+}
+async function initDaily(){
+  try{const r=await fetch('daily.json?v='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;dailyData=await r.json()}catch(e){dailyData=null}
+  drawDaily();
+}
+$('dplay').onclick=async()=>{
+  const k=todayKey();if(!dailyData||!dailyData[k])return;
+  try{const q=await decC(dailyData[k]);q.dd=k;q.t=q.t||'Daily puzzle';show('P');load(q)}
+  catch(e){$('dsub').textContent='Today’s puzzle could not be loaded. Try again later.'}
+};
+initDaily();
 </script>
 </body>
 </html>
