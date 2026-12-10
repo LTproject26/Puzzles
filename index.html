@@ -38,6 +38,8 @@ main{max-width:560px;margin:0 auto;padding:14px 14px 48px}
 .pn.a{margin-left:-6px}
 .pn.b{margin-right:-6px}
 .grp .pn{color:var(--ink);margin:0 -4px;align-self:center}
+.sug{font:inherit;font-size:.85em;font-style:italic;text-decoration:underline;background:none;border:0;color:var(--mut);cursor:pointer;margin-left:10px;padding:0}
+.sugmsg{font-size:.85em;font-style:italic;color:var(--mut);margin-left:8px}
 .grp{display:flex;background:var(--yel);color:var(--ink);clip-path:polygon(7% 0,100% 0,93% 100%,0 100%);padding:0 14px}
 .gw{font:inherit;color:inherit;background:none;border:0;padding:12px 10px;cursor:pointer}
 .gw.ind{box-shadow:inset 0 -10px 0 var(--org)}
@@ -146,7 +148,7 @@ main.shake{animation:shake var(--d,.55s) ease-in-out}
 <main>
 <div class="top">
   <div class="logo"><span class="lg1">Clue</span><span class="lg2">workshop</span></div>
-  <div class="tabs"><button id="tP" class="pill on">Play</button><button id="tB" class="pill">Build</button><button id="tT" class="pill">Tutorial</button><button id="tI" class="pill">Indicators</button><button id="tH" class="pill">History</button></div>
+  <div class="tabs"><button id="tP" class="pill on">Play</button><button id="tB" class="pill">Build</button><button id="tT" class="pill">Tutorial</button><button id="tI" class="pill">Indicators</button><button id="tH" class="pill">History</button><button id="snd" class="pill sm" title="Sound on or off" aria-label="Sound">🔊</button></div>
 </div>
 
 <section id="vP">
@@ -158,6 +160,7 @@ main.shake{animation:shake var(--d,.55s) ease-in-out}
     <div class="row"><button class="pill" id="load">Load puzzle</button><button class="pill" id="lpaste">Paste</button><button class="pill" id="lclear">Clear</button></div>
     <div class="msg" id="loadMsg"></div>
   </details>
+  <details class="card hide" id="arch"><summary>Puzzle archive</summary><div id="alist"></div><div class="row"><button class="pill sm hide" id="amore">Show more</button></div></details>
   <div id="gameslot"></div>
     <div id="game" class="hide">
     <div class="ptitle" id="ptitle"></div>
@@ -190,8 +193,8 @@ main.shake{animation:shake var(--d,.55s) ease-in-out}
     <label for="bc">Clue (the whole sentence)</label><input id="bc" placeholder="Insurgent bass jamming fishing tool">
     <label for="mk">Mark words as</label>
     <select id="mk">
-      <option value="def">Definition</option><option value="fodder">Fodder (gets swapped)</option><option value="container">Container indicator</option><option value="reversal">Reversal indicator</option>
-      <option value="join">Join indicator</option><option value="first">Drop-first indicator</option><option value="last">Drop-last indicator</option><option value="anagram">Anagram indicator</option><option value="head">First-letters indicator (e.g. “a trio of”)</option><option value="tail">Last-letters indicator</option><option value="outer">Outer letters/words indicator</option><option value="middle">Middle indicator</option><option value="alternate">Alternate-letters indicator</option><option value="remove">Remove indicator</option><option value="double">Double (repeat) indicator</option><option value="dropout">Drop-outer-letters indicator</option><option value="custom">Custom indicator (name it)</option>
+      <option value="def">Definition</option><option value="fodder">Fodder (gets swapped)</option>
+      <option value="join">Join indicator</option><option value="container">Container indicator</option><option value="reversal">Reversal indicator</option><option value="anagram">Anagram indicator</option><option value="head">First-letters indicator (e.g. “a trio of”)</option><option value="tail">Last-letters indicator</option><option value="remove">Remove indicator</option><option value="first">Drop-first indicator</option><option value="last">Drop-last indicator</option><option value="alternate">Alternate-letters indicator</option><option value="middle">Middle indicator</option><option value="outer">Outer letters/words indicator</option><option value="dropout">Drop-outer-letters indicator</option><option value="double">Double (repeat) indicator</option><option value="custom">Custom indicator (name it)</option>
     </select>
     <div class="row"><button class="pill sm hide" id="sdone">Selection complete</button></div>
     <div id="cnrow" class="hide"><label for="cn">Name of your custom indicator (e.g. doubled)</label><input id="cn" placeholder="doubled"></div>
@@ -209,7 +212,7 @@ main.shake{animation:shake var(--d,.55s) ease-in-out}
     <ul class="sub hl">
       <li>When the solver selects exactly those pieces, your result is offered. Separate several results with commas.</li>
       <li><b>*</b> stands in for any one piece: “* + tea = t*t”. Use <b>*1</b>, <b>*2</b> for several pieces in clue order: “*1 + *2 = *1*2”.</li>
-      <li>Start with an indicator (or its shorthand) and a colon to tie the rule to it: “con: a + tea = tat”. Start with “rep:” to add to the Replacement options.</li>
+      <li>Start with an indicator (or its shorthand) and a colon to tie the rule to it: “con: a + tea = tat”. Start with “rep:” to add to the Replacement options, even for a phrase: “rep: wrestling villain = heel”.</li>
       <li>“custom (doubled): * = **” names your own step. Mark clue words as a Custom indicator with the same name and the rule only applies when it is selected. A rule made only of * stand-ins needs one.</li>
       <li>“ind: in = container” makes any piece the solver builds that reads “in” act as a container indicator (add “:3” style numbers for first/last letters).</li>
     </ul></details></details>
@@ -302,7 +305,7 @@ function ansDisp(q){
 const enumTxt=q=>q.e?String(q.e).replace(/,/g,', '):String(lc(q.a));
 const clean=s=>s.replace(/[.,;:!?"“”()]/g,'');
 const norm=s=>clean(s).toLowerCase().replace(/\s+/g,' ').trim();
-const TYPES={container:'Container',reversal:'Reversal',join:'Join',first:'Drop first',last:'Drop last',anagram:'Anagram',head:'First letters',tail:'Last letters',outer:'Outer',middle:'Middle',dropout:'Drop outer',double:'Double',alternate:'Alternate letters',remove:'Remove'};
+const TYPES={join:'Join',container:'Container',reversal:'Reversal',anagram:'Anagram',head:'First letters',tail:'Last letters',remove:'Remove',first:'Drop first',last:'Drop last',alternate:'Alternate letters',middle:'Middle',outer:'Outer',dropout:'Drop outer',double:'Double'};
 const tl=(t,n)=>t==='double'&&n>2?'Repeat '+n+' times':t==='dropout'&&n>1?'Drop '+n+' outer letters':String(t).startsWith('custom:')?cap(t.slice(7)):t==='first'&&n>1?'Drop first '+n+' letters':t==='last'&&n>1?'Drop last '+n+' letters':t==='head'?(n>1?'First '+n+' letters':'First letter'):t==='tail'?(n>1?'Last '+n+' letters':'Last letter'):TYPES[t];
 const normI=a=>a.map(x=>Array.isArray(x)?{w:[x[0]],t:x[1],n:1}:x);
 const SH={container:'con',reversal:'rev',join:'jn',first:'df',last:'dl',anagram:'ana',head:'fl',tail:'ll',outer:'out',middle:'mid',dropout:'do',double:'dbl',alternate:'alt',remove:'rem'};
@@ -386,7 +389,7 @@ function plan(){
   const key=norm(ps.map(p=>p.w).join(' ')),hit=P.r.find(x=>norm(x[0])===key);
   let rep=hit?hit[1].map(s=>s.toLowerCase()):[];
   const allw=ps.map(p=>p.w.toLowerCase());
-  (P.x||[]).forEach(c=>{if(shType(c[2])==='replace')rep=rep.concat(comboRes(c,allw))});
+  (P.x||[]).forEach(c=>{if(shType(c[2])==='replace'){rep=rep.concat(comboRes(c,allw));if(c[0].length===1&&!/\*/.test(c[0][0])&&norm(c[0][0])===key)rep=rep.concat(c[1].map(t=>t.toLowerCase()))}});
   rep=[...new Set(rep)].sort();if(rep.length)out.rep=rep;
   if(out.inds.length<=1){
     if(out.inds.length){out.type=out.inds[0].type;out.n=out.inds[0].n}
@@ -410,17 +413,17 @@ function plan(){
   }
   return out;
 }
-function apply(res,alts,label){
-  hist.push(JSON.stringify(pieces));
+function apply(res,alts,label,type){
+  SFX.x(type||'rep');hist.push(JSON.stringify(pieces));
   const idx=[...sel].sort((a,b)=>a-b),from=idx.map(i=>pieces[i]);
   if(recording)curRec.push({f:from.map(p=>p.w).join(' + '),t:res,l:label||'',src:from.map(p=>({w:p.w,i:p.ind?1:0,m:p.made?1:0}))});
   pieces=pieces.filter((_,i)=>!idx.includes(i));
   pieces.splice(idx[0],0,{w:res,def:false,made:true,ind:null,from,alts,label});
   sel=[];say('');render();tryWin();
 }
-function swap(i,x){if(recording)curRec.push({f:pieces[i].w,t:x,l:pieces[i].label||'',src:[{w:pieces[i].w,i:0,m:1}]});hist.push(JSON.stringify(pieces));pieces[i]={...pieces[i],w:x};say('');render();tryWin()}
-function restore(i){if(recording)curRec.push({f:pieces[i].w,t:pieces[i].from.map(q=>q.w).join(' '),l:'Original',src:[{w:pieces[i].w,i:0,m:1}]});hist.push(JSON.stringify(pieces));pieces.splice(i,1,...pieces[i].from);sel=[];say('');render()}
-function tog(i){const k=sel.indexOf(i);k>=0?sel.splice(k,1):sel.push(i);say('');render()}
+function swap(i,x){SFX.x('rep');if(recording)curRec.push({f:pieces[i].w,t:x,l:pieces[i].label||'',src:[{w:pieces[i].w,i:0,m:1}]});hist.push(JSON.stringify(pieces));pieces[i]={...pieces[i],w:x};say('');render();tryWin()}
+function restore(i){SFX.x('rep');if(recording)curRec.push({f:pieces[i].w,t:pieces[i].from.map(q=>q.w).join(' '),l:'Original',src:[{w:pieces[i].w,i:0,m:1}]});hist.push(JSON.stringify(pieces));pieces.splice(i,1,...pieces[i].from);sel=[];say('');render()}
+function tog(i){const k=sel.indexOf(i);if(k>=0){sel.splice(k,1);SFX.uns()}else{sel.push(i);SFX.sel()}say('');render()}
 function render(){
   const learn=level!=='hard'||defHint,showInd=level==='easy'||indHint;
   [['mEasy','easy'],['mMed','medium'],['mHard','hard']].forEach(([id,l])=>{const b=$(id),lk=!previewMode&&RK[l]>RK[level];b.classList.toggle('on',level===l);b.classList.toggle('lock',lk);b.disabled=lk});
@@ -451,9 +454,9 @@ function render(){
       put(p.label||'Options',p.alts||[],x=>swap(i0,x));
       orig=[[p.from.map(q=>q.w).join(' '),()=>restore(i0)]];
     }
-    if(pl.rep)put('Replacement',pl.rep,x=>apply(x,pl.rep,'Replacement'));
-    if(pl.ops){const lb=pl.type?tl(pl.type,pl.n):'Combine';put(lb,pl.ops,x=>apply(x,pl.ops,lb))}
-    Object.keys(pl.cl||{}).forEach(k=>{const l=[...new Set(pl.cl[k])],lb=cap(k);put(lb,l,x=>apply(x,l,lb))});
+    if(pl.rep)put('Replacement',pl.rep,x=>apply(x,pl.rep,'Replacement','rep'));
+    if(pl.ops){const lb=pl.type?tl(pl.type,pl.n):'Combine';put(lb,pl.ops,x=>apply(x,pl.ops,lb,pl.type?(String(pl.type).startsWith('custom:')?'custom':pl.type):'combine'))}
+    Object.keys(pl.cl||{}).forEach(k=>{const l=[...new Set(pl.cl[k])],lb=cap(k);put(lb,l,x=>apply(x,l,lb,'custom'))});
     rows.forEach(r=>{if(r.items.length)draw(r.l,r.items)});
     if(orig)draw('Original',orig);
     if(!pl.ops&&!Object.keys(pl.cl||{}).length&&pl.inds.length&&showInd){
@@ -489,6 +492,7 @@ $('lower').onclick=()=>{
 };
 $('giveup').onclick=()=>{
   if(done)return;
+  SFX.crash();
   done=true;clearInterval(tick);sel=[];medalT.forEach(clearTimeout);
   if(!previewMode)rec(Date.now()-t0,hints,true);
   render();$('sol').textContent=ansDisp(P);
@@ -496,7 +500,7 @@ $('giveup').onclick=()=>{
   showFin(false);
 };
 function win(){
-    if(tutMode){done=true;clearInterval(tick);sel=[];render();$('sol').textContent=ansDisp(P);$('msg').innerHTML='<span class="win">✓ Complete! That’s the answer.</span>';tutDone[tutOpen]=true;tutMarks();return}
+    if(tutMode){done=true;clearInterval(tick);sel=[];render();$('sol').textContent=ansDisp(P);$('msg').innerHTML='<span class="win">✓ Complete! That’s the answer.</span>';tutDone[tutOpen]=true;tutMarks();SFX.win(true);return}
     const stars='★'.repeat({easy:1,medium:2,hard:3}[level]);
     done=true;clearInterval(tick);sel=[];render();
     $('sol').textContent=ansDisp(P);
@@ -505,11 +509,11 @@ function win(){
     sh.classList.remove('hide');
   showFin(true);
   if(!previewMode){rec(Date.now()-t0,hints);try{confetti()}catch(e){}}
-  celebrate();
+  celebrate();SFX.win();
 }
-$('undo').onclick=()=>{if(hist.length){if(recording)curRec.pop();pieces=JSON.parse(hist.pop());sel=[];say('');render()}};
+$('undo').onclick=()=>{if(hist.length){SFX.uns();if(recording)curRec.pop();pieces=JSON.parse(hist.pop());sel=[];say('');render()}};
 $('reset').onclick=()=>{if(P)load(P)};
-$('clr').onclick=()=>{sel=[];render()};
+$('clr').onclick=()=>{if(sel.length)SFX.uns();sel=[];render()};
 [['mEasy','easy'],['mMed','medium'],['mHard','hard']].forEach(([id,l])=>{$(id).onclick=()=>{if(previewMode){level=l;pvLevel=l;render();return}if(done||RK[l]>=RK[level])return;const d=RK[level]-RK[l],fr=RK[level]+1;level=l;hints+=d;say('Lowered to '+l+': '+fr+' → '+(RK[l]+1)+' stars.');render()}});
 $('lpaste').onclick=async()=>{
   try{const t=await navigator.clipboard.readText();if(!t)throw 0;$('code').value=t.trim();$('loadMsg').textContent='Pasted. Press Load puzzle.'}
@@ -585,10 +589,32 @@ function rows(){
   const box=$('syn');box.innerHTML='';const list=marked();
   $('synh').classList.toggle('hide',!list.length);
   list.forEach(x=>{
-    const r=el('div','synrow');r.appendChild(el('div','synlab',x.w+(x.m&&x.m.t==='def'?' · Definition':(!x.m||x.m==='fodder')?'':' · '+tl(x.m.t,x.m.n))));
+    const r=el('div','synrow'),lab=el('div','synlab',x.w+(x.m&&x.m.t==='def'?' · Definition':(!x.m||x.m==='fodder')?'':' · '+tl(x.m.t,x.m.n)));r.appendChild(lab);
     const inp=el('input');inp.placeholder='synonyms, comma separated';inp.value=syn[x.k]||'';inp.oninput=()=>{syn[x.k]=inp.value;schedulePreview()};
+    const sb=el('button','sug','suggest synonyms'),sm=el('span','sugmsg');sb.type='button';lab.appendChild(sb);lab.appendChild(sm);
+    sb.onclick=async()=>{
+      sm.textContent='…';
+      try{
+        const e=await suggest(x.w.toLowerCase());
+        const have=new Set(inp.value.split(',').map(t=>t.trim().toLowerCase()).filter(Boolean)),add=[];
+        while(e.pos<e.list.length&&add.length<3){const w=e.list[e.pos++];if(!have.has(w))add.push(w)}
+        if(add.length){const cur=inp.value.trim().replace(/,\s*$/,'');inp.value=(cur?cur+', ':'')+add.join(', ');syn[x.k]=inp.value;schedulePreview();sm.textContent=''}
+        else sm.textContent=e.list.length?'No more suggestions':'No suggestions found';
+      }catch(err){sm.textContent='Couldn’t reach the suggestion service'}
+      if(sm.textContent)setTimeout(()=>{sm.textContent=''},3500);
+    };
     r.appendChild(inp);box.appendChild(r);
   });
+}
+const SUG={};
+async function suggest(word){
+  if(SUG[word])return SUG[word];
+  const q=encodeURIComponent(word);
+  const [a,b]=await Promise.all([fetch('https://api.datamuse.com/words?rel_syn='+q+'&max=20'),fetch('https://api.datamuse.com/words?ml='+q+'&max=40')]);
+  if(!a.ok||!b.ok)throw 0;
+  const ja=await a.json(),jb=await b.json(),seen=new Set([word]),list=[];
+  ja.concat(jb).forEach(o=>{const w=String(o.word||'').toLowerCase();if(w&&!seen.has(w)&&!w.includes(word)){seen.add(w);list.push(w)}});
+  return SUG[word]={list,pos:0};
 }
 function wordSwaps(){return marked().map(x=>[x.w,(syn[x.k]||'').split(',').map(s=>s.trim()).filter(Boolean)]).filter(x=>x[1].length)}
 
@@ -619,6 +645,9 @@ function lexEntries(){
 }
 function drawLex(){
   const box=$('indList');box.innerHTML='';
+  const rc=el('div','card lex'),rh=el('h3','','Replacement');rh.appendChild(el('span','shl',' – rep'));rc.appendChild(rh);
+  rc.appendChild(el('div','ex','Swaps a piece, or a whole phrase, for another word. Use it in Custom, e.g. “rep: fishing tool = rod, reel”, and the results appear alongside the other replacements. It has no built-in words and no indicator list.'));
+  box.appendChild(rc);
   Object.keys(TYPES).forEach(t=>{
     const c=el('div','card lex'),h=el('h3','',TYPES[t]);h.appendChild(el('span','shl',' – '+SH[t]));c.appendChild(h);c.appendChild(el('div','ex',EX[t]));
     c.appendChild(el('div','sub','Built in: '+DEF[t].join(', ')));
@@ -627,9 +656,6 @@ function drawLex(){
     ta.oninput=()=>{custom[t]=ta.value.split(/[,\n]/).map(s=>s.trim().toLowerCase()).filter(Boolean);saveC()};
     c.appendChild(ta);box.appendChild(c);
   });
-  const rc=el('div','card lex'),rh=el('h3','','Replacement');rh.appendChild(el('span','shl',' – rep'));rc.appendChild(rh);
-  rc.appendChild(el('div','ex','Swaps a piece for another word or phrase. Use it in Custom, e.g. “rep: fishing tool = rod, reel”, and the results appear alongside the other replacements. It has no built-in words and no indicator list.'));
-  box.appendChild(rc);
 }
 drawLex();
 $('auto').onclick=()=>{
@@ -695,13 +721,24 @@ function medal(k,n){
 function celebrate(){
   const steps={easy:['bronze'],medium:['bronze','silver'],hard:['bronze','silver','gold']}[level];
   const base={easy:900,medium:1100,hard:1300}[level],amp=[[5,.5],[9,.6],[14,.85]];
-  steps.forEach((k,i)=>medalT.push(setTimeout(()=>{shake(amp[i][0],amp[i][1]);medal(k,i+1)},base+i*850)));
+  steps.forEach((k,i)=>medalT.push(setTimeout(()=>{shake(amp[i][0],amp[i][1]);medal(k,i+1);SFX.star(i)},base+i*850)));
 }
 
 /* History */
 function loadHH(){try{return JSON.parse(localStorage.getItem('cw-hist')||'[]')||[]}catch(e){return[]}}
 function saveHH(h){try{localStorage.setItem('cw-hist',JSON.stringify(h))}catch(e){}}
-function rec(ms,n,gave){if(P&&P.dd)markDaily(P.dd,gave);const h=loadHH();h.unshift({t:P.t||'Untitled puzzle',ts:Date.now(),ms,hints:n,level,gave:!!gave,code:enc(P)});saveHH(h.slice(0,100))}
+function trimCodes(h){let n=0;h.forEach(x=>{if(x.code){n++;if(n>50)delete x.code}})}
+function rec(ms,n,gave){
+  if(P&&P.dd)markDaily(P.dd,gave);
+  const h=loadHH(),e={t:P.t||'Untitled puzzle',ts:Date.now(),ms,hints:n,level,gave:!!gave};
+  if(P.dd)e.dd=P.dd;
+  h.unshift(e);trimCodes(h);saveHH(h.slice(0,3000));try{drawArchive()}catch(err){}
+  if(!P.dd){const q=P,ts=e.ts;encC(q).then(c=>{const h2=loadHH(),x=h2.find(y=>y.ts===ts&&!y.dd&&!y.code);if(x){x.code=c;trimCodes(h2);saveHH(h2)}}).catch(()=>{})}
+}
+function histMeta(x,ds){
+  const n=x.gave?0:({easy:1,medium:2,hard:3}[x.level]||0);
+  return (ds||new Date(x.ts).toLocaleDateString())+' · '+fmt(x.ms)+(x.hints?' · lowered '+x.hints+'×':'')+' · '+x.level+' '+'★'.repeat(n)+'☆'.repeat(3-n)+' '+n+'/3'+(x.gave?' · gave up':'');
+}
 function drawHist(){
   const h=loadHH(),st=$('stats'),box=$('hlist');st.innerHTML='';box.innerHTML='';
   $('hclr').classList.toggle('hide',!h.length);
@@ -714,10 +751,21 @@ function drawHist(){
   h.forEach(x=>{
     const c=el('div','card'),r=el('div','hrow'),left=el('div');
     left.appendChild(el('strong','',x.t));
-    left.appendChild(el('div','hmeta',new Date(x.ts).toLocaleDateString()+' · '+fmt(x.ms)+(x.hints?' · lowered '+x.hints+'×':'')+' · '+x.level+' '+(()=>{const n=x.gave?0:({easy:1,medium:2,hard:3}[x.level]||0);return '★'.repeat(n)+'☆'.repeat(3-n)+' '+n+'/3'+(x.gave?' · gave up':'')})()));
-    const b=el('button','pill sm','Play again');
-    b.onclick=()=>{try{load(dec(x.code));show('P')}catch(e){}};
-    r.appendChild(left);r.appendChild(b);c.appendChild(r);box.appendChild(c);
+    left.appendChild(el('div','hmeta',histMeta(x)));
+    r.appendChild(left);
+    if(x.code||x.dd){
+      const b=el('button','pill sm','Play again');
+      b.onclick=async()=>{
+        try{
+          let q;
+          if(x.code)q=await decC(x.code);
+          else{const cd=dailyData&&dailyData[x.dd];if(!cd){b.textContent='Unavailable';return}q=await decC(cd);q.dd=x.dd;q.t=q.t||'Daily puzzle'}
+          load(q);show('P');
+        }catch(e){}
+      };
+      r.appendChild(b);
+    }else r.appendChild(el('span','hmeta','result only'));
+    c.appendChild(r);box.appendChild(c);
   });
 }
 let armed=false;
@@ -827,7 +875,9 @@ function flowFromPieces(){
   if(out.length)out[out.length-1].fin=true;
   return out;
 }
+const fT=[];
 function showFin(solvedIt){
+  fT.forEach(clearTimeout);fT.length=0;
   const steps=solvedIt?flowFromPieces():(P.s||[]).map((st,i,a)=>({src:st.src||String(st.f).split(' + ').map(w=>({w,i:0,m:0})),t:st.t,fin:i===a.length-1}));
   $('playarea').classList.add('hide');$('fin').classList.remove('hide');$('fin').classList.toggle('gave',!solvedIt);
   $('fclue').textContent=cap(P.c);
@@ -837,7 +887,7 @@ function showFin(solvedIt){
     let prev=null;st.src.forEach((x,k)=>{if(k)L.appendChild(document.createTextNode(' '));if(x.i&&prev&&prev.i&&prev.node){prev.node.textContent+=' '+x.w;return}const nd=el('span',(x.i?'ind ':'')+(x.m?'up':''),x.w);L.appendChild(nd);prev={i:x.i,node:nd}});
     row.appendChild(L);row.appendChild(el('div','fl-arr','→'));
     row.appendChild(el('div','fl-res'+(st.fin?' fin':''),String(st.t).toUpperCase()));
-    row.style.animationDelay=(0.25+i*0.5)+'s';fl.appendChild(row);
+    row.style.animationDelay=(0.25+i*0.5)+'s';fl.appendChild(row);fT.push(setTimeout(()=>SFX.step(i),(0.25+i*0.5)*1000));
   });
   $('fans').textContent=ansDisp(P).toUpperCase();
   const toks=P.c.split(/\s+/).filter(Boolean);
@@ -871,21 +921,23 @@ $('bclear').onclick=()=>{
 let tutMode=false,tutSnap=null,tutOpen=-1;const tutDone={};
 const LESSONS=[
 {n:'Replacement',h:'No indicator needed: a word is swapped for a word that means the same. “Timber” can be LOG, so “record” (a log) is the definition and “timber” is the fodder. Tap timber, then pick LOG.',p:{c:'Record timber',d:[0],a:'log',r:[['timber',['wood','beam','log']]]}},
+{n:'Join',h:'“With” says to stick the pieces together in order: HOB and BY make HOBBY.',p:{c:'Pastime hob with by',d:[0],a:'hobby',i:[{w:[2],t:'join'}]}},
 {n:'Container',h:'“Holding” says one word goes inside another. Tap holding, bet and a, then choose the nesting that makes a word: BE(A)T.',p:{c:'Defeat bet holding a',d:[0],a:'beat',i:[{w:[2],t:'container'}]}},
 {n:'Reversal',h:'“Returning” says to read the word backwards: POTS becomes STOP.',p:{c:'Halt returning pots',d:[0],a:'stop',i:[{w:[1],t:'reversal'}]}},
-{n:'Join',h:'“With” says to stick the pieces together in order: HOB and BY make HOBBY.',p:{c:'Pastime hob with by',d:[0],a:'hobby',i:[{w:[2],t:'join'}]}},
-{n:'Drop first letter',h:'“Beheaded” means the first letter is cut off: PRICE loses its P.',p:{c:'Grain beheaded price',d:[0],a:'rice',i:[{w:[1],t:'first'}]}},
-{n:'Drop last letter',h:'“Curtailed” means the last letter is cut off: PEARL loses its L.',p:{c:'Fruit curtailed pearl',d:[0],a:'pear',i:[{w:[1],t:'last'}]}},
 {n:'Anagram',h:'“Mixed” says to rearrange the letters: EVIL becomes VILE. Several arrangements are offered, so choose the real word.',p:{c:'Nasty mixed evil',d:[0],a:'vile',i:[{w:[1],t:'anagram'}]}},
 {n:'First letters',h:'“Initially” says to take the first letter of each word: Big, Annoying, Toad gives BAT.',p:{c:'Flier initially big annoying toad',d:[0],a:'bat',i:[{w:[1],t:'head',n:1}]}},
 {n:'Last letters',h:'“Finally” says to take the last letter of each word: patH, treE, faN gives HEN.',p:{c:'Bird finally path tree fan',d:[0],a:'hen',i:[{w:[1],t:'tail',n:1}]}},
-{n:'Outer letters',h:'“Outskirts of” keeps only the edges of a word. This indicator is two words, so tap both: MILE keeps its M and E.',p:{c:'Self outskirts of mile',d:[0],a:'me',i:[{w:[1,2],t:'outer'}]}},
-{n:'Middle letters',h:'“Heart of” keeps the middle and throws away the edges: BARED loses its B and D.',p:{c:'Exist heart of bared',d:[0],a:'are',i:[{w:[1,2],t:'middle'}]}},
-{n:'Double',h:'“Doubled” says to write the piece twice in a row: BON becomes BONBON.',p:{c:'Sweet bon doubled',d:[0],a:'bonbon',i:[{w:[2],t:'double'}]}},
-{n:'Drop outer letters',h:'“Trimmed” takes off the first and last letters: STUBS loses its S at each end and leaves TUB. Add a number in the builder to take off more from each end.',p:{c:'Vessel trimmed stubs',d:[0],a:'tub',i:[{w:[1],t:'dropout'}]}},
+{n:'Remove',h:'“Losing” says to take one piece out of the other: remove ACHE from HEADACHE.',p:{c:'Boss headache losing ache',d:[0],a:'head',i:[{w:[2],t:'remove'}]}},
+{n:'Drop first letter',h:'“Beheaded” means the first letter is cut off: PRICE loses its P.',p:{c:'Grain beheaded price',d:[0],a:'rice',i:[{w:[1],t:'first'}]}},
+{n:'Drop last letter',h:'“Curtailed” means the last letter is cut off: PEARL loses its L.',p:{c:'Fruit curtailed pearl',d:[0],a:'pear',i:[{w:[1],t:'last'}]}},
 {n:'Alternate letters',h:'“Oddly” takes the 1st, 3rd, 5th letters of HEARTS: H, A, T. (“Evenly” would take the 2nd, 4th, 6th.) Both are offered, so choose the word.',p:{c:'Cap oddly hearts',d:[0],a:'hat',i:[{w:[1],t:'alternate'}]}},
+{n:'Middle letters',h:'“Heart of” keeps the middle and throws away the edges: BARED loses its B and D.',p:{c:'Exist heart of bared',d:[0],a:'are',i:[{w:[1,2],t:'middle'}]}},
+{n:'Outer letters',h:'“Outskirts of” keeps only the edges of a word. This indicator is two words, so tap both: MILE keeps its M and E.',p:{c:'Self outskirts of mile',d:[0],a:'me',i:[{w:[1,2],t:'outer'}]}},
+{n:'Drop outer letters',h:'“Trimmed” takes off the first and last letters: STUBS loses its S at each end and leaves TUB. Add a number in the builder to take off more from each end.',p:{c:'Vessel trimmed stubs',d:[0],a:'tub',i:[{w:[1],t:'dropout'}]}},
+{n:'Double',h:'“Doubled” says to write the piece twice in a row: BON becomes BONBON.',p:{c:'Sweet bon doubled',d:[0],a:'bonbon',i:[{w:[2],t:'double'}]}},
 {n:'Custom indicator',h:'Some steps have no built-in type, so the author names their own and writes a rule for it. Here “swapped” has a rule that puts the second piece before the first: PET and CAR become CARPET.',p:{c:'Floor covering swapped pet car',d:[0,1],a:'carpet',i:[{w:[2],t:'custom:swapped'}],x:[[['*1','*2'],['*2*1'],'','swapped']]}},
-{n:'Remove',h:'“Losing” says to take one piece out of the other: remove ACHE from HEADACHE.',p:{c:'Boss headache losing ache',d:[0],a:'head',i:[{w:[2],t:'remove'}]}}
+{n:'Two-word replacement',h:'A phrase can be swapped as a whole. Tap both words of “wrestling villain” together and choose HEEL. In Build you write this in Custom as “rep: wrestling villain = heel”.',p:{c:'Cad wrestling villain',d:[0],a:'heel',x:[[['wrestling villain'],['heel','face','pro'],'rep']]}},
+{n:'Double transform',h:'Replacements can chain. “Large body of water” becomes SEA, and then SEA becomes C, as the letter sounds. Tap the four words for the first step, then tap the new piece for the second.',p:{c:'Letter large body of water',d:[0],a:'c',x:[[['large body of water'],['sea','ocean'],'rep'],[['sea'],['c','see'],'rep']]}}
 ];
 function loadTut(k){
   const L=LESSONS[k];load(JSON.parse(JSON.stringify(Object.assign({t:L.n},L.p))));level='easy';render();say('');
@@ -945,7 +997,7 @@ function drawDaily(){
 }
 async function initDaily(){
   try{const r=await fetch('daily.json?v='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;dailyData=await r.json()}catch(e){dailyData=null}
-  drawDaily();
+  drawDaily();drawArchive();
 }
 $('dplay').onclick=async()=>{
   const k=todayKey();if(!dailyData||!dailyData[k])return;
@@ -953,6 +1005,88 @@ $('dplay').onclick=async()=>{
   catch(e){$('dsub').textContent='Today’s puzzle could not be loaded. Try again later.'}
 };
 initDaily();
+
+/* Sounds (soft, synthesised, can be muted) */
+let AC=null;
+const sndOn=()=>{try{return localStorage.getItem('cw-snd')!=='0'}catch(e){return true}};
+function ac(){
+  if(!sndOn())return null;
+  try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC}catch(e){return null}
+}
+function tone(f,at,dur,vol,type,f2,att){
+  const a=ac();if(!a)return;
+  try{
+    const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+at;
+    o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur);
+    g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+(att||0.015));g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+dur+0.03);
+  }catch(e){}
+}
+function noise(at,dur,vol,o){
+  const a=ac();if(!a)return;o=o||{};
+  try{
+    const n=Math.max(1,Math.floor(a.sampleRate*dur)),b=a.createBuffer(1,n,a.sampleRate),d=b.getChannelData(0),hold=o.hold||1;let v=0;
+    for(let i=0;i<n;i++){if(i%hold===0)v=Math.random()*2-1;d[i]=v}
+    const s=a.createBufferSource(),g=a.createGain(),t=a.currentTime+at;s.buffer=b;let node=s;
+    if(o.f1){const f=a.createBiquadFilter();f.type='bandpass';f.Q.value=o.q||1;f.frequency.setValueAtTime(o.f1,t);if(o.f2)f.frequency.exponentialRampToValueAtTime(o.f2,t+dur);s.connect(f);node=f}
+    g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+(o.att||.02));if(o.sus)g.gain.setValueAtTime(vol,t+dur*o.sus);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    node.connect(g);g.connect(a.destination);s.start(t);s.stop(t+dur+0.02);
+  }catch(e){}
+}
+/* Transform sounds are soft and neutral: they never hint whether a step is right. */
+const pop=()=>{const r=Math.random,f=[523,587,659,784,880][Math.floor(r()*5)]*(1+(r()-.5)*.02),d=.2+r()*.05;tone(f,0,d,.05,'sine',0,.004);tone(f*2,0,d*.7,.016,'sine',0,.004);tone(f*1.5,.03,d*.7,.01,'sine',0,.004)};
+const XF={};
+Object.keys(TYPES).concat('custom','rep','combine').forEach(t=>{XF[t]=pop});
+const SFX={
+  sel(){
+    const r=Math.random,f1=650+r()*250,d=.15+r()*.05;
+    noise(0,d,.018+r()*.006,{f1:f1,f2:f1*(1.5+r()*.4),q:.45,att:d*.4});
+  },
+  uns(){
+    const r=Math.random,f1=1000+r()*500,d=.15+r()*.05;
+    noise(0,d,.016+r()*.006,{f1:f1,f2:f1*(.5+r()*.2),q:.45,att:d*.4});
+  },
+  x(type){const f=XF[type]||XF.rep;f()},
+  crash(){
+    [440,370,311,262,220,185,147,110,82,55].forEach((f,i)=>tone(f,i*.055,.08,.045,'square'));
+    noise(0,.5,.07,{hold:10,att:.01});
+  },
+  step(i){tone([392,440,523,587,659,784][i%6],0,.2,.05,'triangle')},
+  star(k){const f=[659,784,988][k%3];tone(f,0,.55,.06);tone(f*2,0,.4,.02);tone(f*1.5,.06,.4,.015)},
+  win(short){
+    [523,659,784,1047].slice(0,short?3:4).forEach((f,i)=>tone(f,.28+i*.09,.4,.05));
+  }
+};
+$('snd').onclick=()=>{
+  try{localStorage.setItem('cw-snd',sndOn()?'0':'1')}catch(e){}
+  $('snd').textContent=sndOn()?'🔊':'🔇';if(sndOn())SFX.sel();
+};
+$('snd').textContent=sndOn()?'🔊':'🔇';
+
+/* Puzzle archive: every daily puzzle up to today, newest first */
+const archTitle={};let archShown=30;
+async function drawArchive(){
+  const box=$('arch'),today=todayKey();
+  const keys=dailyData?Object.keys(dailyData).filter(k=>/^\d{4}-\d{2}-\d{2}$/.test(k)&&k<=today&&typeof dailyData[k]==='string').sort().reverse():[];
+  box.classList.toggle('hide',!keys.length);
+  if(!keys.length||!box.open)return;
+  const vis=keys.slice(0,archShown);
+  await Promise.all(vis.filter(k=>!(k in archTitle)).map(async k=>{try{archTitle[k]=(await decC(dailyData[k])).t||''}catch(e){archTitle[k]=''}}));
+  const h=loadHH(),st=dState(),list=$('alist');list.innerHTML='';
+  vis.forEach(k=>{
+    const es=h.filter(x=>x.dd===k),sv=es.filter(x=>!x.gave).sort((a,b)=>({easy:1,medium:2,hard:3}[b.level]||0)-({easy:1,medium:2,hard:3}[a.level]||0)||a.ms-b.ms);
+    const best=sv[0]||es[0],ds=new Date(k+'T12:00:00').toLocaleDateString();
+    const c=el('div','card'),r=el('div','hrow'),left=el('div');
+    left.appendChild(el('strong','',archTitle[k]||'Daily puzzle'));
+    left.appendChild(el('div','hmeta',best?histMeta(best,ds):ds+(st[k]==='solved'?' · ✓ solved':st[k]==='gave'?' · gave up':' · not played')));
+    const b=el('button','pill sm',best||st[k]?'Play again':'Play');
+    b.onclick=async()=>{try{const q=await decC(dailyData[k]);q.dd=k;q.t=q.t||'Daily puzzle';show('P');load(q)}catch(e){}};
+    r.appendChild(left);r.appendChild(b);c.appendChild(r);list.appendChild(c);
+  });
+  $('amore').classList.toggle('hide',keys.length<=archShown);
+}
+$('arch').addEventListener('toggle',()=>{if($('arch').open)drawArchive()});
+$('amore').onclick=()=>{archShown+=30;drawArchive()};
 </script>
 </body>
 </html>
