@@ -1,0 +1,933 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Clue Workshop</title>
+<meta name="claude:search" content="A puzzle builder and player for cryptic-style word puzzles, inspired by Parseword. Write a clue, mark the definition and indicator words, add synonym options, then share a code. Solvers select words to see replacement options, and indicator words like reversal or container trigger transformations automatically.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@400;700&display=swap">
+<style>
+:root{--bg:#f4efe1;--fg:#1c2030;--chip:#fffdf6;--yel:#edd373;--ink:#1c1b17;--org:#c97c30;--blue:#5f84df;--mut:#7a7f90;--line:#d6cfb8;--serif:"Source Serif 4",Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color-scheme:light dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1a1f2b;--fg:#f4f1e6;--chip:#263042;--mut:#8b93a7;--line:#33405a}}
+:root[data-theme="dark"]{--bg:#1a1f2b;--fg:#f4f1e6;--chip:#263042;--mut:#8b93a7;--line:#33405a}
+@media(hover:hover) and (pointer:fine){:root:not([data-theme="light"]){--bg:#1a1f2b;--fg:#f4f1e6;--chip:#263042;--mut:#8b93a7;--line:#33405a;color-scheme:dark}}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.4 var(--sans)}
+main{max-width:560px;margin:0 auto;padding:14px 14px 48px}
+.hide{display:none!important}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.logo{font:700 2rem var(--serif);display:flex;align-items:center}
+.lg1{background:var(--yel);color:var(--ink);padding:0 16px 0 12px;clip-path:polygon(0 0,100% 0,90% 100%,0 100%)}
+.lg2{font-weight:400;border-bottom:3px solid var(--fg);padding-left:6px}
+.pill{border:0;border-radius:999px;padding:8px 14px;font:700 1rem var(--sans);cursor:pointer;background:var(--chip);color:var(--fg);box-shadow:0 4px 0 rgba(0,0,0,.25)}
+.pill.on{background:var(--blue);color:#fff}
+.pill.sm{padding:6px 14px;font-size:.9rem}
+.tabs{display:flex;flex-wrap:wrap;gap:8px}
+.ptitle{text-align:center;margin:16px 0 6px;font-size:1.05rem}
+.modes{display:flex;justify-content:center;align-items:center;gap:8px;color:var(--mut)}
+.clue{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px;margin:26px 0 10px;font:700 1.5rem var(--serif)}
+.w{font:inherit;color:var(--fg);background:var(--chip);border:3px solid var(--yel);border-radius:10px;padding:4px 12px;cursor:pointer}
+.w.made{border-color:var(--blue)}
+.made{text-transform:uppercase;letter-spacing:.04em;font-size:1.2rem}
+.defw{font-weight:400;padding:4px 12px;border-bottom:3px solid var(--fg)}
+.w.defb{background:none;border-color:transparent;border-bottom:3px solid var(--fg);border-radius:0;font-weight:400}
+.pn{font:inherit;color:var(--fg)}
+.pn.a{margin-left:-6px}
+.pn.b{margin-right:-6px}
+.grp .pn{color:var(--ink);margin:0 -4px;align-self:center}
+.grp{display:flex;background:var(--yel);color:var(--ink);clip-path:polygon(7% 0,100% 0,93% 100%,0 100%);padding:0 14px}
+.gw{font:inherit;color:inherit;background:none;border:0;padding:12px 10px;cursor:pointer}
+.gw.ind{box-shadow:inset 0 -10px 0 var(--org)}
+.sec{text-align:center;margin:22px 0 10px}
+.lab{display:inline-block;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);font-size:1.1rem;padding-bottom:6px;margin-bottom:16px;background:linear-gradient(90deg,var(--mut) 55%,transparent 55%) left bottom/10px 4px repeat-x}
+.opts{display:flex;flex-wrap:wrap;justify-content:center;gap:16px 18px;margin-bottom:30px}
+.opt{position:relative;background:var(--yel);color:var(--ink);border:0;border-radius:10px;padding:12px 18px;font:700 1.15rem var(--sans);text-transform:uppercase;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.35)}
+.bd{position:absolute;right:-10px;bottom:-20px;width:42px;height:42px;border-radius:50%;background:#eef0fb;color:#111;display:grid;place-items:center;font-size:1.15rem;box-shadow:0 3px 0 rgba(0,0,0,.3)}
+.indrow{display:flex;gap:14px;justify-content:center;align-items:baseline;flex-wrap:wrap}
+.indrow .lab{margin-bottom:6px}
+.indw{font:italic 700 1.4rem var(--serif);border-bottom:4px solid var(--org)}
+.h2{font-weight:700;font-size:1.45rem;text-align:center;margin:26px 0 14px}
+.sol{display:block;margin:0 auto;min-width:96px;text-align:center;border:4px solid var(--blue);background:var(--chip);border-radius:999px;padding:6px 26px;font:700 1.3rem var(--sans);text-transform:uppercase}
+.acts{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin:30px 0 8px}
+.big{border:0;border-radius:999px;padding:12px 20px;font:700 1.05rem var(--sans);cursor:pointer;color:#fff;background:#4d6486;box-shadow:0 5px 0 rgba(0,0,0,.35)}
+.big:disabled{opacity:.4;box-shadow:none;cursor:default}
+#giveup{background:#7a5461}
+.links{display:flex;justify-content:center;gap:18px}
+.lnk{background:none;border:0;color:var(--mut);text-decoration:underline;cursor:pointer;font:inherit}
+.lnk:disabled{opacity:.4;cursor:default}
+.msg{min-height:1.5em;text-align:center;color:var(--mut);margin:10px 0}
+.win{color:#6cc27c;font-weight:700}
+.card{background:var(--chip);border:1px solid var(--line);border-radius:14px;padding:14px;margin:14px 0}
+details.card>summary{cursor:pointer;font-weight:700}
+label{display:block;font-size:.85rem;color:var(--mut);margin:12px 0 4px}
+input,textarea,select{width:100%;font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+textarea{min-height:70px;resize:vertical}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.bchip{font:700 1.1rem var(--serif);color:var(--fg);background:var(--bg);border:3px solid var(--yel);border-radius:10px;padding:4px 10px;cursor:pointer}
+.bchip.isdef{text-decoration:underline;text-decoration-thickness:2px}
+.bchip.isind{box-shadow:inset 0 -6px 0 var(--org)}
+.sub{color:var(--mut);font-size:.9rem}
+.bchip.isfod{border-color:var(--blue)}
+.synrow{margin:10px 0}
+.synlab{font:700 1rem var(--serif);margin-bottom:4px}
+details.adv{margin-top:12px}
+details.adv>summary{cursor:pointer;color:var(--mut)}
+.hl{margin:6px 0 0;padding-left:20px}.hl li{margin:4px 0}
+.lex h3{margin:0 0 4px;font-size:1.05rem}
+.shl{font-weight:400;font-size:.8rem;color:var(--mut)}
+.ex{font-style:italic;margin:2px 0 8px;font-size:.9rem}
+main.shake{animation:shake var(--d,.55s) ease-in-out}
+@keyframes shake{0%,100%{transform:translate(0,0)}15%{transform:translate(calc(var(--a)*-1),calc(var(--a)*.5))}30%{transform:translate(var(--a),calc(var(--a)*-.6))}45%{transform:translate(calc(var(--a)*-.8),calc(var(--a)*.4))}60%{transform:translate(calc(var(--a)*.6),calc(var(--a)*-.3))}75%{transform:translate(calc(var(--a)*-.3),calc(var(--a)*.2))}}
+#medal{position:relative;height:150px;margin-top:10px}
+#medal:empty{height:0}
+#medal .star{position:absolute;left:50%;bottom:0;transform-origin:50% 50%;transition:transform .6s cubic-bezier(.45,0,.2,1),width .6s cubic-bezier(.45,0,.2,1),height .6s cubic-bezier(.45,0,.2,1),opacity .4s ease}
+#medal svg{display:block;width:100%;height:100%;filter:drop-shadow(0 6px 8px rgba(0,0,0,.35))}
+#medal.gold svg{filter:drop-shadow(0 0 14px rgba(237,211,115,.85))}
+#medal .pop svg{animation:pop .6s cubic-bezier(.2,1.5,.4,1)}
+#medal .pulse svg{animation:pulse .4s ease-in-out}
+@keyframes pulse{0%,100%{transform:scale(1)}40%{transform:scale(1.1)}}
+@keyframes pop{0%{transform:scale(0) rotate(-50deg);opacity:0}100%{transform:scale(1) rotate(0);opacity:1}}
+@media(prefers-reduced-motion:reduce){#medal .star{transition:none}main.shake,#medal .pop svg,#medal .pulse svg{animation:none}}
+.hrow{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.hrow strong{font-family:var(--serif)}
+.hmeta{color:var(--mut);font-size:.9rem}
+.fclue{font:700 1.5rem var(--serif);text-align:center;margin:8px 0 10px}
+#fin #medal{height:150px;margin-top:0}
+#fin #medal:empty{height:150px}
+#fin.gave #medal{display:none}
+.fl-row{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;margin:12px 0;animation:fadeUp .5s both}
+.fl-src{justify-self:end;background:var(--yel);color:var(--ink);clip-path:polygon(6% 0,100% 0,94% 100%,0 100%);padding:8px 20px;font:700 1rem var(--serif);text-align:right}
+.fl-src .ind{border-bottom:4px solid var(--org)}
+.fl-src .up{text-transform:uppercase;letter-spacing:.03em}
+.fl-arr{color:var(--mut)}
+.fl-res{justify-self:start;background:#6cc27c;color:#fff;border-radius:12px;padding:6px 14px;font:700 1rem var(--sans);letter-spacing:.04em}
+.fl-res.fin{background:var(--blue);border-radius:999px;padding:8px 22px}
+.tut .modes,.tut .acts,.tut #ptitle,.tut #reset{display:none}
+.tutc summary{cursor:pointer;font-weight:700}
+.tutc .ex{font-style:italic;color:var(--mut);margin:8px 0}
+.tutrow{align-items:center;flex-wrap:wrap;gap:8px 12px}
+.tutex{flex:1;text-align:center;font-style:italic;color:var(--mut);font-size:.92rem}
+.tutc .tok{color:#4aa35c;margin-left:6px}
+.fline{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:6px 22px;margin:20px 0 16px}
+.fans{font:700 2.6rem var(--sans);color:#7a86f0;text-align:center;margin:0}
+.fdef{font:400 1.6rem var(--serif);text-align:center;border-bottom:2px solid var(--fg);width:fit-content;margin:0;padding:0 6px}
+.fsum{text-align:center;color:var(--mut);margin:8px 0}
+@media(prefers-reduced-motion:reduce){.fl-row{animation:none}}
+.msg.tight{min-height:0;margin:4px 0}
+.msg.tight:empty{display:none}
+.row.tight{margin:6px 0}
+.pvbox{border:1px dashed var(--line);border-radius:14px;padding:6px;background:var(--bg);overflow:hidden;min-height:48px}
+.pvbox #game{zoom:.75}
+#recbtn.recording{background:#e05a5a;color:#fff;animation:recp 1.2s ease-in-out infinite}
+@keyframes recp{0%,100%{box-shadow:0 0 0 0 rgba(224,90,90,.6)}50%{box-shadow:0 0 0 8px rgba(224,90,90,0)}}
+.ovl{position:fixed;inset:0;z-index:100;background:rgba(10,12,18,.88);display:grid;place-items:center;padding:16px}
+.tcard{background:var(--bg);border:3px solid var(--yel);border-radius:18px;max-width:440px;width:100%;padding:20px;max-height:90vh;overflow:auto}
+.tt{font:700 1.6rem var(--serif);text-align:center;margin-bottom:4px}
+.step{margin:10px 0;padding:10px 12px;background:var(--chip);border-radius:10px;animation:fadeUp .5s both}
+.step.fin{border:2px solid var(--yel);text-align:center}
+.sf{font-family:var(--serif)}
+.sl{color:var(--mut);font-size:.85rem}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.step{animation:none}#recbtn.recording{animation:none}}
+.modes .pill{opacity:.55}
+.modes .pill.on{opacity:1;box-shadow:0 0 0 3px var(--fg)}
+.modes .pill,.modes .pill.on{color:#222}
+#mEasy{background:#a9dfb6}#mMed{background:#ffd3a3}#mHard{background:#f5a9a9}
+.modes .pill{position:relative}
+.modes .pill.lock{opacity:.4;filter:grayscale(1);cursor:not-allowed}
+.modes .pill.lock::after{content:'';position:absolute;inset:0;border-radius:inherit;background:linear-gradient(to top right,transparent calc(50% - 1.5px),#222 calc(50% - 1.5px),#222 calc(50% + 1.5px),transparent calc(50% + 1.5px))}
+</style>
+</head>
+<body>
+<main>
+<div class="top">
+  <div class="logo"><span class="lg1">Clue</span><span class="lg2">workshop</span></div>
+  <div class="tabs"><button id="tP" class="pill on">Play</button><button id="tB" class="pill">Build</button><button id="tT" class="pill">Tutorial</button><button id="tI" class="pill">Indicators</button><button id="tH" class="pill">History</button></div>
+</div>
+
+<section id="vP">
+  <details class="card" id="ld" open>
+    <summary>Load a puzzle</summary>
+    <label for="code">Paste a puzzle code from a friend</label>
+    <textarea id="code" placeholder="Puzzle code…"></textarea>
+    <div class="row"><button class="pill" id="load">Load puzzle</button><button class="pill" id="lpaste">Paste</button><button class="pill" id="lclear">Clear</button></div>
+    <div class="msg" id="loadMsg"></div>
+  </details>
+  <div id="gameslot"></div>
+    <div id="game" class="hide">
+    <div class="ptitle" id="ptitle"></div>
+    <div id="playarea">
+    <div class="modes"><button id="mEasy" class="pill sm">Easy</button><button id="mMed" class="pill sm">Medium</button><button id="mHard" class="pill sm on">Hard</button><span id="time">0:00</span></div>
+    <div class="clue" id="clue"></div>
+    <div id="opts"></div>
+    <div class="h2">Solution</div>
+    <div class="sol" id="sol"></div>
+    <div class="acts"><button class="big" id="giveup">give up</button><button class="big" id="lower">lower difficulty</button></div>
+    <div class="links"><button class="lnk" id="clr">clear selection</button><button class="lnk" id="undo">undo</button><button class="lnk" id="reset">reset</button></div>
+    <div class="msg" id="msg"></div>
+    </div>
+    <div id="fin" class="hide">
+      <div class="fclue" id="fclue"></div>
+      <div id="medal"></div>
+      <div id="flow"></div>
+      <div class="fline"><div class="fdef" id="fdef"></div><div class="fans" id="fans"></div></div>
+      <div class="fsum" id="fsum"></div>
+      <textarea id="share" class="hide" readonly></textarea>
+      <div class="row" style="justify-content:center"><button class="pill" id="replay">← Replay</button></div>
+    </div>
+  </div>
+</section>
+
+<section id="vB" class="hide">
+  <div class="card">
+    <div class="row" style="justify-content:flex-end;margin:0"><button class="pill sm" id="bclear">Clear</button></div>
+    <label for="bt">Title</label><input id="bt" placeholder="Friday puzzle">
+    <label for="bc">Clue (the whole sentence)</label><input id="bc" placeholder="Insurgent bass jamming fishing tool">
+    <label for="mk">Mark words as</label>
+    <select id="mk">
+      <option value="def">Definition</option><option value="fodder">Fodder (gets swapped)</option><option value="container">Container indicator</option><option value="reversal">Reversal indicator</option>
+      <option value="join">Join indicator</option><option value="first">Drop-first indicator</option><option value="last">Drop-last indicator</option><option value="anagram">Anagram indicator</option><option value="head">First-letters indicator (e.g. “a trio of”)</option><option value="tail">Last-letters indicator</option><option value="outer">Outer letters/words indicator</option><option value="middle">Middle indicator</option><option value="alternate">Alternate-letters indicator</option><option value="remove">Remove indicator</option><option value="double">Double (repeat) indicator</option><option value="dropout">Drop-outer-letters indicator</option><option value="custom">Custom indicator (name it)</option>
+    </select>
+    <div class="row"><button class="pill sm hide" id="sdone">Selection complete</button></div>
+    <div id="cnrow" class="hide"><label for="cn">Name of your custom indicator (e.g. doubled)</label><input id="cn" placeholder="doubled"></div>
+    <div id="nrow" class="hide"><label for="mn">How many letters (first/last-letters and drop-first/last indicators)</label><input id="mn" type="number" min="1" max="9" value="1"></div>
+    <div class="chips" id="chips"></div>
+    <div class="row"><button class="pill sm" id="auto">Auto-detect indicators</button></div>
+    <details class="adv" id="advm"><summary>How marking words works</summary>
+    <p class="sub">Pick a kind, then tap clue words. Tap a marked word again to unmark it. For a multi-word indicator like “a trio of”, tap its words in turn, then press Selection complete (or change the type) to finish it. Each finished selection gets its own border colour. Tap a word in one to edit it again, and once more to remove it.</p></details>
+    <div id="synh" class="hide"><label>Synonyms for any word (definition and indicator words too) to add red herrings, comma separated. Words inside a multi-word indicator can have them too, but the indicator only works while all its words are in their original form.</label><div id="syn"></div></div>
+    <label for="ba">Answer (for several words use spaces or dashes, like “ice cream” or “well-known”)</label><input id="ba" placeholder="rebel">
+    <details class="adv" id="advx" open><summary>Custom (optional)</summary>
+    <label for="bcx">One rule per line, like “a + tea = tat”.</label>
+    <textarea id="bcx" placeholder="a + tea = tat"></textarea>
+    <details class="adv" id="advh"><summary>How Custom works</summary>
+    <ul class="sub hl">
+      <li>When the solver selects exactly those pieces, your result is offered. Separate several results with commas.</li>
+      <li><b>*</b> stands in for any one piece: “* + tea = t*t”. Use <b>*1</b>, <b>*2</b> for several pieces in clue order: “*1 + *2 = *1*2”.</li>
+      <li>Start with an indicator (or its shorthand) and a colon to tie the rule to it: “con: a + tea = tat”. Start with “rep:” to add to the Replacement options.</li>
+      <li>“custom (doubled): * = **” names your own step. Mark clue words as a Custom indicator with the same name and the rule only applies when it is selected. A rule made only of * stand-ins needs one.</li>
+      <li>“ind: in = container” makes any piece the solver builds that reads “in” act as a container indicator (add “:3” style numbers for first/last letters).</li>
+    </ul></details></details>
+    <label>Preview: what players will see, a bit smaller</label>
+    <div id="pvbox" class="pvbox"></div>
+    <div class="msg tight" id="pvmsg"></div>
+    <div class="row tight"><button class="pill" id="recbtn">Record solution</button><button class="pill sm hide" id="recclr">Clear solution</button><button class="pill" id="make">Make share code</button></div>
+    <div class="msg tight" id="recmsg"></div>
+    <div class="msg" id="bmsg"></div>
+    <textarea id="out" class="hide" readonly></textarea>
+    <button class="pill hide" id="copy">Copy code</button>
+  </div>
+  <div class="card">
+    <strong>Edit an existing puzzle</strong>
+    <label for="ecode">Paste a puzzle code to load it into the builder</label>
+    <textarea id="ecode" placeholder="Puzzle code…"></textarea>
+    <div class="row"><button class="pill" id="edit">Load for editing</button></div>
+    <div class="msg" id="emsg"></div>
+  </div>
+</section>
+<section id="vH" class="hide">
+  <div class="card" id="stats"></div>
+  <div id="hlist"></div>
+  <div class="row"><button class="pill sm hide" id="hclr">Clear history</button></div>
+</section>
+<section id="vT" class="hide">
+  <div class="card" style="margin-top:16px">
+    <h3 style="margin:0 0 6px">How cryptic puzzles work</h3>
+    <p class="sub" style="margin:0 0 8px">Every clue hides its answer twice. One part is the <b>definition</b>: a plain meaning of the answer, usually at the start or the end. The rest is <b>wordplay</b>: instructions for building the answer out of other words.</p>
+    <p class="sub" style="margin:0 0 8px">Wordplay has two kinds of words. The <b>fodder</b> is the word you work on, and the <b>indicator</b> tells you what to do to it, like “returning” (reverse it) or “mixed” (rearrange it). Sometimes there is no indicator and the fodder is simply swapped for a synonym.</p>
+    <p class="sub" style="margin:0">Try the mini puzzles below, one for each kind of step. In each, tap the indicator and the fodder together, then choose the result under the clue. The definition is underlined. Nothing here counts towards your history.</p>
+  </div>
+  <div id="tutList"></div>
+</section>
+<section id="vI" class="hide">
+  <p class="sub" style="margin-top:16px">Clue Workshop starts with a short list of common indicator words for each type. Add your own below, separated by commas. Phrases work too, like “a trio of”, and for the First/Last letters types you can add a number after a colon, like “a trio of:3”. Each type shows its shorthand after a dash. In Custom, start a line with a shorthand and a colon (or a dash) to tie it to that type of indicator, or with “rep” to add to the Replacement options. They’re saved in this browser and used when you press “Auto-detect indicators” in Build.</p>
+  <div id="indList"></div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const enc=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o))));
+const dec=s=>JSON.parse(decodeURIComponent(escape(atob(s.replace(/\s+/g,'')))));
+
+/* Short share codes: compact fields + deflate. Old codes still load. */
+const b64u=u=>{let t='';u.forEach(b=>t+=String.fromCharCode(b));return btoa(t).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const unb64u=t=>{t=t.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';return Uint8Array.from(atob(t),c=>c.charCodeAt(0))};
+async function pipe(u8,S){const st=new S('deflate-raw'),w=st.writable.getWriter();w.write(u8);w.close();return new Uint8Array(await new Response(st.readable).arrayBuffer())}
+function pack(p){
+  const o={c:p.c,a:p.a,d:p.d};if(p.t)o.t=p.t;if(p.e)o.e=p.e;if(p.r&&p.r.length)o.r=p.r;
+  const I=normI(p.i||[]);if(I.length)o.i=I.map(g=>[g.w,g.t,g.n||1]);
+  if(p.x&&p.x.length)o.x=p.x;
+  if(p.s&&p.s.length)o.s=p.s.map(st=>{const src=st.src||String(st.f).split(' + ').map(w=>({w,i:0,m:0}));return[st.t,st.l||'',src.map(q=>[q.w,(q.i?1:0)+(q.m?2:0)])]});
+  return o;
+}
+function unpack(o){
+  const p={c:o.c,a:o.a,d:o.d,e:o.e||'',t:o.t||'',r:o.r||[],i:(o.i||[]).map(g=>({w:g[0],t:g[1],n:g[2]})),x:o.x||[]};
+  if(o.s)p.s=o.s.map(e=>({t:e[0],l:e[1],f:e[2].map(q=>q[0]).join(' + '),src:e[2].map(q=>({w:q[0],i:q[1]&1?1:0,m:q[1]&2?1:0}))}));
+  return p;
+}
+async function encC(p){
+  const old=enc(p);
+  if(typeof CompressionStream==='undefined')return old;
+  try{const z='~'+b64u(await pipe(new TextEncoder().encode(JSON.stringify(pack(p))),CompressionStream));return z.length<old.length?z:old}catch(e){return old}
+}
+async function decC(t){
+  t=String(t).replace(/\s+/g,'');
+  if(t[0]==='~'){
+    const u=await pipe(unb64u(t.slice(1)),DecompressionStream);
+    return unpack(JSON.parse(new TextDecoder().decode(u)));
+  }
+  return dec(t);
+}
+
+/* Multi-word answers: enumeration like "3,5" or "4-4" */
+const lc=w=>w.replace(/[^a-z]/gi,'').length;
+function enumOf(raw){
+  const parts=String(raw).trim().split(/([\s\-–—]+)/).filter(x=>x!=='');
+  const words=parts.filter((_,i)=>i%2===0),seps=parts.filter((_,i)=>i%2===1);
+  if(words.length<2||words.some(w=>!lc(w)))return '';
+  return words.map((w,i)=>lc(w)+(i<seps.length?(/[-–—]/.test(seps[i])?'-':','):'')).join('');
+}
+function ansDisp(q){
+  if(!q.e)return q.a;
+  let i=0,out='';const m=[...String(q.e).matchAll(/(\d+)([,\-]?)/g)];
+  m.forEach(x=>{out+=q.a.slice(i,i+ +x[1]);i+=+x[1];if(x[2])out+=x[2]===','?' ':'-'});
+  return out+q.a.slice(i);
+}
+const enumTxt=q=>q.e?String(q.e).replace(/,/g,', '):String(lc(q.a));
+const clean=s=>s.replace(/[.,;:!?"“”()]/g,'');
+const norm=s=>clean(s).toLowerCase().replace(/\s+/g,' ').trim();
+const TYPES={container:'Container',reversal:'Reversal',join:'Join',first:'Drop first',last:'Drop last',anagram:'Anagram',head:'First letters',tail:'Last letters',outer:'Outer',middle:'Middle',dropout:'Drop outer',double:'Double',alternate:'Alternate letters',remove:'Remove'};
+const tl=(t,n)=>t==='double'&&n>2?'Repeat '+n+' times':t==='dropout'&&n>1?'Drop '+n+' outer letters':String(t).startsWith('custom:')?cap(t.slice(7)):t==='first'&&n>1?'Drop first '+n+' letters':t==='last'&&n>1?'Drop last '+n+' letters':t==='head'?(n>1?'First '+n+' letters':'First letter'):t==='tail'?(n>1?'Last '+n+' letters':'Last letter'):TYPES[t];
+const normI=a=>a.map(x=>Array.isArray(x)?{w:[x[0]],t:x[1],n:1}:x);
+const SH={container:'con',reversal:'rev',join:'jn',first:'df',last:'dl',anagram:'ana',head:'fl',tail:'ll',outer:'out',middle:'mid',dropout:'do',double:'dbl',alternate:'alt',remove:'rem'};
+const EX={double:'Writes a piece twice in a row: BON doubled is BONBON. Add words with a number after a colon for more copies, like “tripled:3”.',dropout:'Takes the first and last letters off a piece, or off each selected piece. Add a number after a colon to take more from each end, like “skinned:2”.',container:'Puts one piece inside another. Select the indicator and the two pieces; every way of nesting them is offered.',reversal:'Reverses a piece. Select the indicator and one piece.',join:'Sticks two or more selected pieces together in the order they appear.',first:'Drops the first letter of a piece. Add a number after a colon to drop more, like “beheaded:1” or “cut by two:2”.',last:'Drops the last letter of a piece. Add a number after a colon to drop more, like “curtailed:1” or “cut by two:2”.',anagram:'Rearranges the letters of a piece; a few arrangements are offered.',head:'Keeps the first letter or letters of a piece. Add a number after a colon for more than one, like “a trio of:3”.',tail:'Keeps the last letter or letters of a piece, with a number after a colon like the first-letters type.',outer:'Keeps only the first and last letters of a piece, or the first and last of several selected pieces.',middle:'Keeps only the middle: drops the first and last letters of a piece, or the first and last of several pieces.',alternate:'Keeps every other letter, starting from the first or from the second; both are offered.',remove:'Takes one selected piece out of the other when it appears inside it.'};
+const SHMAP={replacement:'replace',rep:'replace',replace:'replace'};
+Object.keys(TYPES).forEach(k=>{SHMAP[k]=k;SHMAP[SH[k]]=k;SHMAP[TYPES[k].toLowerCase()]=k});
+const shType=x=>x?(SHMAP[x]||''):'';
+const RK={easy:0,medium:1,hard:2};
+function splitInd(L){
+  const ci=L.indexOf(':');if(ci>=0)return[L.slice(0,ci),L.slice(ci+1)];
+  const m=L.match(/^\s*([a-zA-Z ]+?)\s*[-–—]\s+(.*)$/);if(m)return[m[1],m[2]];
+  const m2=L.match(/^\s*([a-zA-Z]+)[-–—](.*)$/);if(m2&&SHMAP[m2[1].toLowerCase()])return[m2[1],m2[2]];
+  return['',L];
+}
+let P=null,pieces=[],sel=[],hist=[],hints=0,t0=0,done=false,level='hard',tick=null,defHint=false,indHint=false,lenHint=false,ana={};
+
+function show(v){['P','B','T','I','H'].forEach(k=>{$('v'+k).classList.toggle('hide',v!==k);$('t'+k).classList.toggle('on',v===k)});if(v!=='T')leaveTut();if(v==='B')enterPreview();else leavePreview();if(v==='T')enterTut()}
+$('tP').onclick=()=>show('P');$('tB').onclick=()=>show('B');$('tT').onclick=()=>show('T');$('tI').onclick=()=>show('I');$('tH').onclick=()=>{show('H');drawHist()};
+const say=t=>{$('msg').textContent=t};
+const fmt=ms=>{const s=Math.floor(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+
+function load(p){
+  p.r=(p.r||[]).map(x=>[x[0],Array.isArray(x[1])?x[1]:[x[1]]]);p.i=normI(p.i||[]);p.x=p.x||[];P=p;
+  const toks=p.c.split(/\s+/).filter(Boolean);
+  pieces=toks.map((w,i)=>{const gi=p.i.findIndex(x=>x.w.includes(i)),gp=gi>=0?p.i[gi]:null;return{w:clean(w),pre:(w.match(/^[.,;:!?"“”()]+/)||[''])[0],post:(w.match(/[.,;:!?"“”()]+$/)||[''])[0],def:p.d.includes(i),made:false,ind:gp?gp.t:null,n:gp?gp.n||1:1,ig:gp?gi:null,gs:gp?gp.w.length:0}});
+  curRec=[];$('fin').classList.add('hide');$('playarea').classList.remove('hide');$('flow').innerHTML='';level='hard';sel=[];hist=[];hints=0;done=false;defHint=false;indHint=false;lenHint=false;t0=Date.now();ana={};medalT.forEach(clearTimeout);medalT.length=0;$('medal').innerHTML='';$('medal').className='';
+  $('ld').open=false;$('game').classList.remove('hide');$('ptitle').textContent=p.t||'Untitled puzzle';
+  $('share').classList.add('hide');say('');
+  clearInterval(tick);tick=setInterval(()=>{if(!done)$('time').textContent=fmt(Date.now()-t0)},500);
+  render();
+}
+function operate(type,n,ops){
+  const a=P.a.toLowerCase();let r=[];
+  if(type==='container'&&ops.length===2){
+    for(const [o,n] of [[ops[0],ops[1]],[ops[1],ops[0]]])for(let k=1;k<o.length;k++)r.push(o.slice(0,k)+n+o.slice(k));
+  }else if(type==='reversal'&&ops.length===1)r=[[...ops[0]].reverse().join('')];
+  else if((type==='first'||type==='last')&&ops.length===1&&ops[0].length>n)r=[type==='first'?ops[0].slice(n):ops[0].slice(0,-n)];
+  else if(type==='join'&&ops.length>1)r=[ops.join('')];
+  else if(type==='head')r=ops.every(x=>x.length>=n)?[ops.map(x=>x.slice(0,n)).join('')]:[];
+  else if(type==='tail')r=ops.every(x=>x.length>=n)?[ops.map(x=>x.slice(-n)).join('')]:[];
+  else if(type==='double'&&ops.length)r=[ops.map(x=>x.repeat(n>1?n:2)).join('')];
+  else if(type==='dropout'&&ops.length&&ops.every(x=>x.length>2*n))r=[ops.map(x=>x.slice(n,x.length-n)).join('')];
+  else if(type==='outer'&&ops.length===1&&ops[0].length>1)r=[ops[0][0]+ops[0].slice(-1)];
+  else if(type==='outer'&&ops.length>1)r=[ops[0]+ops[ops.length-1]];
+  else if(type==='middle'&&ops.length===1&&ops[0].length>2)r=[ops[0].slice(1,-1)];
+  else if(type==='middle'&&ops.length>2)r=[ops.slice(1,-1).join('')];
+  else if(type==='alternate'&&ops.length){const s=ops.join('');r=[[...s].filter((_,i)=>i%2===0).join(''),[...s].filter((_,i)=>i%2===1).join('')]}
+  else if(type==='remove'&&ops.length===2){for(const [x,y] of [[ops[0],ops[1]],[ops[1],ops[0]]])if(x!==y&&x.includes(y))r.push(x.replace(y,''))}
+  else if(type==='anagram'&&ops.length===1){
+    const w=ops[0],s=x=>[...x].sort().join('');
+    if(!ana[w]){const set=new Set();if(s(w)===s(a))set.add(a);for(let t=0;t<40&&set.size<5;t++){const x=[...w].sort(()=>Math.random()-.5).join('');if(x!==w)set.add(x)}ana[w]=[...set]}
+    r=ana[w];
+  }
+  r=[...new Set(r)].filter(Boolean);
+  if(r.length>8){const k=r.filter(x=>x===a);r=k.concat(r.filter(x=>x!==a).slice(0,8-k.length))}
+  return r.sort();
+}
+function comboRes(c,ws){
+  const isW=t=>/^\*\d*$/.test(t),fixed=c[0].filter(t=>!isW(t)),wt=c[0].filter(isW),out=[];
+  if(!wt.length){if(c[0].map(norm).sort().join('|')===ws.slice().sort().join('|'))c[1].forEach(r=>out.push(r.toLowerCase()))}
+  else if(ws.length===c[0].length){
+    const rest=ws.slice();let ok=true;
+    fixed.forEach(f=>{const k=rest.indexOf(f);if(k<0)ok=false;else rest.splice(k,1)});
+    const nums=wt.map(t=>+t.slice(1)||1).sort((x,y)=>x-y);
+    if(ok&&rest.length===wt.length&&new Set(nums).size===nums.length){
+      const val={};nums.forEach((n,k)=>{val[n]=rest[k]});
+      c[1].forEach(r=>out.push(r.toLowerCase().replace(/\*(\d*)/g,(m,d)=>{const v=val[+d||1];return v==null?m:v})))
+    }
+  }
+  return out;
+}
+function plan(){
+  const idx=[...sel].sort((a,b)=>a-b),ps=idx.map(i=>pieces[i]),out={rep:null,ops:null,type:null,n:1,inds:[]},cnt={};
+  ps.forEach(p=>{if(p.ig!=null)cnt[p.ig]=(cnt[p.ig]||0)+1});
+  const full=new Set();Object.keys(cnt).forEach(g=>{const q=ps.find(p=>String(p.ig)===g);if(cnt[g]===q.gs)full.add(+g)});
+  out.inds=[...full].map(g=>{const q=ps.filter(p=>p.ig===g);return{type:q[0].ind,n:q[0].n,words:q.map(p=>p.w).join(' ')}});
+  const PI=new Set();out.cl={};
+  ps.forEach(p=>{if(!p.made)return;const c=(P.x||[]).find(c=>c[2]==='ind'&&c[0][0]===norm(p.w));if(!c)return;
+    const[ty,nn]=String(c[1][0]).split(':'),t=shType(ty.trim().toLowerCase());
+    if(t&&TYPES[t]){PI.add(p);out.inds.push({type:t,n:+nn||1,words:p.w})}});
+  const key=norm(ps.map(p=>p.w).join(' ')),hit=P.r.find(x=>norm(x[0])===key);
+  let rep=hit?hit[1].map(s=>s.toLowerCase()):[];
+  const allw=ps.map(p=>p.w.toLowerCase());
+  (P.x||[]).forEach(c=>{if(shType(c[2])==='replace')rep=rep.concat(comboRes(c,allw))});
+  rep=[...new Set(rep)].sort();if(rep.length)out.rep=rep;
+  if(out.inds.length<=1){
+    if(out.inds.length){out.type=out.inds[0].type;out.n=out.inds[0].n}
+    const ws=ps.filter(p=>!(p.ig!=null&&full.has(p.ig))&&!PI.has(p)).map(p=>p.w.toLowerCase());
+    const o=out.type?operate(out.type,out.n,ws):[],cx=[];
+    (P.x||[]).forEach(c=>{
+      if(c[2]==='ind')return;
+      const t=shType(c[2]);
+      if(t==='replace')return;
+      if(c[2]){if(!out.inds.length)return;const iw=norm(out.inds[0].words);if(t?t!==out.type:iw!==c[2])return}
+      if(c[3]){
+        const tag='custom:'+norm(c[3]);
+        if((P.i||[]).some(g=>g.t===tag)){if(!(out.inds.length&&out.inds[0].type===tag))return}
+        else if(!c[0].some(t=>!/^\*\d*$/.test(t)))return;
+      }
+      const rr=comboRes(c,ws);
+      if(c[3]){if(rr.length)(out.cl[c[3]]=out.cl[c[3]]||[]).push(...rr)}else rr.forEach(r=>cx.push(r));
+    });
+    const all=[...new Set(cx.concat(o))];
+    if(all.length)out.ops=all;
+  }
+  return out;
+}
+function apply(res,alts,label){
+  hist.push(JSON.stringify(pieces));
+  const idx=[...sel].sort((a,b)=>a-b),from=idx.map(i=>pieces[i]);
+  if(recording)curRec.push({f:from.map(p=>p.w).join(' + '),t:res,l:label||'',src:from.map(p=>({w:p.w,i:p.ind?1:0,m:p.made?1:0}))});
+  pieces=pieces.filter((_,i)=>!idx.includes(i));
+  pieces.splice(idx[0],0,{w:res,def:false,made:true,ind:null,from,alts,label});
+  sel=[];say('');render();tryWin();
+}
+function swap(i,x){if(recording)curRec.push({f:pieces[i].w,t:x,l:pieces[i].label||'',src:[{w:pieces[i].w,i:0,m:1}]});hist.push(JSON.stringify(pieces));pieces[i]={...pieces[i],w:x};say('');render();tryWin()}
+function restore(i){if(recording)curRec.push({f:pieces[i].w,t:pieces[i].from.map(q=>q.w).join(' '),l:'Original',src:[{w:pieces[i].w,i:0,m:1}]});hist.push(JSON.stringify(pieces));pieces.splice(i,1,...pieces[i].from);sel=[];say('');render()}
+function tog(i){const k=sel.indexOf(i);k>=0?sel.splice(k,1):sel.push(i);say('');render()}
+function render(){
+  const learn=level!=='hard'||defHint,showInd=level==='easy'||indHint;
+  [['mEasy','easy'],['mMed','medium'],['mHard','hard']].forEach(([id,l])=>{const b=$(id),lk=!previewMode&&RK[l]>RK[level];b.classList.toggle('on',level===l);b.classList.toggle('lock',lk);b.disabled=lk});
+  const c=$('clue');c.innerHTML='';const S=new Set(sel);let i=0;
+  while(i<pieces.length){
+    if(S.has(i)){
+      const g=el('div','grp'),first=pieces[i];let last=first;
+      if(first.pre)c.appendChild(el('span','pn b',first.pre));
+      while(i<pieces.length&&S.has(i)){const k=i,p=pieces[k];last=p;if(k>pieces.indexOf(first)&&p.pre)g.appendChild(el('span','pn',p.pre));const b=el('button','gw'+(p.ind&&showInd?' ind':'')+(p.made?' made':''),k===0&&!p.made?cap(p.w):p.w);b.onclick=()=>tog(k);b.disabled=done;g.appendChild(b);i++;if(i<pieces.length&&S.has(i)&&p.post)g.appendChild(el('span','pn',p.post))}
+      c.appendChild(g);
+      if(last.post)c.appendChild(el('span','pn a',last.post));
+    }else{
+      const k=i,p=pieces[k];
+      {if(p.pre)c.appendChild(el('span','pn b',p.pre));const b=el('button','w'+(p.made?' made':'')+(p.def&&learn?' defb':''),k===0&&!p.made?cap(p.w):p.w);b.onclick=()=>tog(k);b.disabled=done;c.appendChild(b);if(p.post)c.appendChild(el('span','pn a',p.post))}
+      i++;
+    }
+  }
+  const box=$('opts');box.innerHTML='';
+  if(!done&&sel.length){
+    const pl=plan();
+    const rows=[];let curw=null,orig=null;
+    const put=(label,list,fn)=>{let r=rows.find(q=>q.l===label);if(!r){r={l:label,items:[]};rows.push(r)}list.forEach(x=>{if(x!==curw&&!r.items.some(i=>i[0]===x))r.items.push([x,()=>fn(x)])})};
+    const draw=(label,items)=>{const s=el('div','sec');s.appendChild(el('div','lab',label));const o=el('div','opts');
+      items.forEach(([x,fn])=>{const b=el('button','opt',x);b.appendChild(el('span','bd',String(x.replace(/[^a-z]/gi,'').length)));b.onclick=fn;o.appendChild(b)});
+      s.appendChild(o);box.appendChild(s)};
+    if(sel.length===1&&pieces[sel[0]].from){
+      const i0=sel[0],p=pieces[i0];curw=p.w;
+      put(p.label||'Options',p.alts||[],x=>swap(i0,x));
+      orig=[[p.from.map(q=>q.w).join(' '),()=>restore(i0)]];
+    }
+    if(pl.rep)put('Replacement',pl.rep,x=>apply(x,pl.rep,'Replacement'));
+    if(pl.ops){const lb=pl.type?tl(pl.type,pl.n):'Combine';put(lb,pl.ops,x=>apply(x,pl.ops,lb))}
+    Object.keys(pl.cl||{}).forEach(k=>{const l=[...new Set(pl.cl[k])],lb=cap(k);put(lb,l,x=>apply(x,l,lb))});
+    rows.forEach(r=>{if(r.items.length)draw(r.l,r.items)});
+    if(orig)draw('Original',orig);
+    if(!pl.ops&&!Object.keys(pl.cl||{}).length&&pl.inds.length&&showInd){
+      const s=el('div','sec');s.appendChild(el('div','h2','Unused indicators'));
+      pl.inds.forEach(p=>{const r=el('div','indrow');r.appendChild(el('span','lab',tl(p.type,p.n)));r.appendChild(el('span','indw',p.words));s.appendChild(r)});
+      box.appendChild(s);
+    }
+  }
+  if(!done)$('sol').textContent=(level==='easy'||lenHint)?enumTxt(P):'?';
+  $('lower').disabled=done||level==='easy';$('giveup').disabled=done||(previewMode&&recording);
+  $('undo').disabled=!hist.length||done;$('clr').disabled=!sel.length||done;
+}
+function solved(){const rest=pieces.filter(p=>!p.def),defs=pieces.filter(p=>p.def).length;return rest.length===1&&rest[0].w.toLowerCase().replace(/[\s\-–]/g,'')===P.a.toLowerCase()&&defs===P.d.length}
+function tryWin(){if(!done&&solved())win()}
+function confetti(){const LV=level,N={easy:60,medium:120,hard:200}[LV],LIFE={easy:100,medium:130,hard:170}[LV],SZ={easy:1,medium:1.2,hard:1.5}[LV];
+  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const cv=document.createElement('canvas');cv.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50';
+  document.body.appendChild(cv);const W=cv.width=innerWidth,H=cv.height=innerHeight,g=cv.getContext('2d');
+  const r=$('fans').getBoundingClientRect(),ox=r.left+r.width/2,oy=r.top+r.height/2;
+  const cols=['#edd373','#6cc27c','#5f84df','#c97c30','#f4f1e6'];
+  const mk=(x,y,a0,sp,spread)=>{const a=a0+(Math.random()-.5)*spread,s=sp*(.5+Math.random()*.6);return{x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,r:Math.random()*6,w:(5+Math.random()*5)*SZ,h:(3+Math.random()*4)*SZ,c:cols[Math.random()*cols.length|0],vr:(Math.random()-.5)*.4}};
+  const ps=[],side=LV==='easy'?0:Math.round(N/3),core=N-side*2;
+  for(let k=0;k<core;k++){const p=mk(ox,oy,0,9,6.28);p.vy-=5;ps.push(p)}
+  for(let k=0;k<side;k++){ps.push(mk(0,H,-1.05,17,.7));ps.push(mk(W,H,-Math.PI+1.05,17,.7))}
+  let f=0;(function step(){f++;g.clearRect(0,0,W,H);if(LV==='hard'&&f<14){g.fillStyle='rgba(237,211,115,'+(0.35*(1-f/14))+')';g.fillRect(0,0,W,H)}
+    ps.forEach(p=>{p.vy+=.28;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;g.save();g.globalAlpha=Math.max(0,1-f/LIFE);g.translate(p.x,p.y);g.rotate(p.r);g.fillStyle=p.c;g.fillRect(-p.w/2,-p.h/2,p.w,p.h);g.restore()});
+    if(f<LIFE)requestAnimationFrame(step);else cv.remove()})();
+}
+$('lower').onclick=()=>{
+  if(done||level==='easy')return;
+  level=level==='hard'?'medium':'easy';hints++;
+  say('Lowered to '+level+'.');render();
+};
+$('giveup').onclick=()=>{
+  if(done)return;
+  done=true;clearInterval(tick);sel=[];medalT.forEach(clearTimeout);
+  if(!previewMode)rec(Date.now()-t0,hints,true);
+  render();$('sol').textContent=ansDisp(P);
+  say('The answer was “'+ansDisp(P).toUpperCase()+'”. Tap reset to try again.');
+  showFin(false);
+};
+function win(){
+    if(tutMode){done=true;clearInterval(tick);sel=[];render();$('sol').textContent=ansDisp(P);$('msg').innerHTML='<span class="win">✓ Complete! That’s the answer.</span>';tutDone[tutOpen]=true;tutMarks();return}
+    const stars='★'.repeat({easy:1,medium:2,hard:3}[level]);
+    done=true;clearInterval(tick);sel=[];render();
+    $('sol').textContent=ansDisp(P);
+    const tm=fmt(Date.now()-t0);$('msg').innerHTML='<span class="win">'+stars+' Solved in '+tm+'</span>';
+    const sh=$('share');sh.value='Clue Workshop · “'+(P.t||'Untitled')+'” · solved in '+tm+(hints?' · lowered '+hints+'×':'')+' · '+level[0].toUpperCase()+level.slice(1)+' mode '+stars;
+    sh.classList.remove('hide');
+  showFin(true);
+  if(!previewMode){rec(Date.now()-t0,hints);try{confetti()}catch(e){}}
+  celebrate();
+}
+$('undo').onclick=()=>{if(hist.length){if(recording)curRec.pop();pieces=JSON.parse(hist.pop());sel=[];say('');render()}};
+$('reset').onclick=()=>{if(P)load(P)};
+$('clr').onclick=()=>{sel=[];render()};
+[['mEasy','easy'],['mMed','medium'],['mHard','hard']].forEach(([id,l])=>{$(id).onclick=()=>{if(previewMode){level=l;pvLevel=l;render();return}if(done||RK[l]>=RK[level])return;const d=RK[level]-RK[l],fr=RK[level]+1;level=l;hints+=d;say('Lowered to '+l+': '+fr+' → '+(RK[l]+1)+' stars.');render()}});
+$('lpaste').onclick=async()=>{
+  try{const t=await navigator.clipboard.readText();if(!t)throw 0;$('code').value=t.trim();$('loadMsg').textContent='Pasted. Press Load puzzle.'}
+  catch(e){$('loadMsg').textContent='Your browser blocked pasting. Press and hold in the box and choose Paste.';$('code').focus()}
+};
+$('lclear').onclick=()=>{$('code').value='';$('loadMsg').textContent='';$('code').focus()};
+$('load').onclick=async()=>{
+  try{const p=await decC($('code').value);if(!p.c||!p.a||!Array.isArray(p.d))throw 0;$('loadMsg').textContent='';load(p)}
+  catch(e){$('loadMsg').textContent='That code doesn’t look right. Ask your friend to send it again.'}
+};
+
+/* Builder */
+const KINDS={def:'Definition',fodder:'Fodder',container:'Container',reversal:'Reversal',join:'Join',first:'Drop first',last:'Drop last',anagram:'Anagram'};
+let bm={},gctr=0,curG=null,legacyR=[];
+function chips(){
+  const toks=$('bc').value.split(/\s+/).filter(Boolean);
+  Object.keys(bm).forEach(k=>{if(+k>=toks.length)delete bm[k]});
+  const c=$('chips');c.innerHTML='';
+  const gm={};Object.keys(bm).forEach(k=>{const v=bm[k];if(v&&v.g!=null&&(!(v.g in gm)||+k<gm[v.g]))gm[v.g]=+k});
+  if(curG!=null&&!(curG in gm))curG=null;
+  const gl=Object.keys(gm).sort((x,y)=>gm[x]-gm[y]),GC=['#5f84df','#6cc27c','#b08bd9','#3fb7b7','#e58fb0','#d4a84b'];
+  toks.forEach((t,i)=>{
+    const m=bm[i],b=el('button','bchip'+(m&&m.t==='def'?' isdef':m==='fodder'?' isfod':m?' isind':''),clean(t)+(m?' · '+(m==='fodder'?'Fodder':m.t==='def'?'Definition':tl(m.t,m.n)):''));
+    if(m&&m.g!=null){const open=m.g===curG,col=open?'#c97c30':GC[gl.indexOf(String(m.g))%GC.length];b.style.borderColor=col;b.style.boxShadow='inset 0 -6px 0 '+col;if(open)b.style.borderStyle='dashed'}
+    b.onclick=()=>{
+      const v=bm[i],k0=$('mk').value,k=k0==='custom'?'custom:'+(norm($('cn').value)||'custom'):k0;
+      if(v&&v.g!=null){
+        if(v.g!==curG){curG=v.g;const cu=String(v.t).startsWith('custom:');$('mk').value=cu?'custom':v.t;if(cu)$('cn').value=v.t.slice(7);$('mn').value=v.n;$('nrow').classList.toggle('hide',!['head','tail','first','last','dropout'].includes(v.t));$('cnrow').classList.toggle('hide',!cu)}
+        else{delete bm[i];if(!Object.values(bm).some(x=>x&&x.g===curG))curG=null}
+        chips();return;
+      }
+      if(k==='fodder'){if(v===k)delete bm[i];else bm[i]=k}
+      else{
+        const nn=k==='def'?1:k==='double'?2:Math.max(1,+$('mn').value||1),og=curG!=null?Object.values(bm).find(x=>x&&x.g===curG):null;
+        if(og&&og.t===k&&og.n===nn)bm[i]={t:k,n:nn,g:curG};
+        else{curG=++gctr;bm[i]={t:k,n:nn,g:curG}}
+      }
+      chips();
+    };c.appendChild(b);
+  });
+  $('sdone').classList.toggle('hide',curG==null);
+  rows();
+  schedulePreview();
+}
+$('bc').oninput=chips;
+function build(){
+  const c=$('bc').value.trim(),a=norm($('ba').value).replace(/[\s\-–—]/g,''),e=enumOf($('ba').value);
+  if(!c||!a){$('bmsg').textContent='Add a clue and an answer first.';return null}
+  const d=[],G={};Object.keys(bm).forEach(k=>{const n=+k,v=bm[k];if(v&&v.t==='def')d.push(n);else if(v&&v.g!=null){(G[v.g]=G[v.g]||{t:v.t,n:v.n,w:[]}).w.push(n)}});
+  const ind=[];Object.values(G).forEach(g=>{g.w.sort((a,b)=>a-b);ind.push({w:g.w,t:g.t,n:g.n})});
+  if(!d.length){$('bmsg').textContent='Mark at least one word as the definition.';return null}
+  const r=wordSwaps().concat(legacyR);
+  $('bmsg').textContent='';
+  return{t:$('bt').value.trim(),c:c.split(/\s+/).join(' '),d:d.sort((x,y)=>x-y),i:ind.sort((x,y)=>x.w[0]-y.w[0]),a,e,r,x:customCombos(),s:recSteps.length?recSteps.slice():undefined};
+}
+$('make').onclick=async()=>{
+  const p=build();if(!p)return;
+  const o=$('out');o.value=await encC(p);o.classList.remove('hide');$('copy').classList.remove('hide');
+  $('bmsg').textContent='Send this code to your friends along with the page link. Check the preview first.';
+};
+$('copy').onclick=async()=>{
+  const o=$('out');o.select();
+  try{await navigator.clipboard.writeText(o.value);$('bmsg').textContent='Copied.'}catch(e){$('bmsg').textContent='Select the code above and copy it.'}
+};
+/* Synonym boxes */
+const syn={};
+function marked(){
+  const toks=$('bc').value.split(/\s+/).filter(Boolean),seen=new Set(),out=[];
+  toks.forEach((t,i)=>{const m=bm[i]||null;const w=clean(t),k=w.toLowerCase();if(!k||seen.has(k))return;seen.add(k);out.push({w,k,m})});
+  return out;
+}
+function rows(){
+  const box=$('syn');box.innerHTML='';const list=marked();
+  $('synh').classList.toggle('hide',!list.length);
+  list.forEach(x=>{
+    const r=el('div','synrow');r.appendChild(el('div','synlab',x.w+(x.m&&x.m.t==='def'?' · Definition':(!x.m||x.m==='fodder')?'':' · '+tl(x.m.t,x.m.n))));
+    const inp=el('input');inp.placeholder='synonyms, comma separated';inp.value=syn[x.k]||'';inp.oninput=()=>{syn[x.k]=inp.value;schedulePreview()};
+    r.appendChild(inp);box.appendChild(r);
+  });
+}
+function wordSwaps(){return marked().map(x=>[x.w,(syn[x.k]||'').split(',').map(s=>s.trim()).filter(Boolean)]).filter(x=>x[1].length)}
+
+/* Indicator lexicon */
+const DEF={
+  container:['inside','within','holding','holds','housing','embracing','around','clutching','keeping','grabbing','swallowing','jamming','wearing','boxing','capturing','containing','bottling','cradling','harbouring','admitting','entering','filling','stuffing','interrupting'],
+  reversal:['back','backed','returned','returning','reversed','reverse','reversing','recalled','retiring','retreating','withdrawn','overturned','flipped','rising','raised','upturned','backward','backwards','mirrored'],
+  join:['with','plus','joining','joined','adding','added','combined','combining','alongside','beside','attached','linking','uniting','meeting'],
+  first:['headless','beheaded','topless','decapitated','unopened','leaderless'],
+  last:['endless','unfinished','incomplete','curtailed','docked','tailless','truncated'],
+  anagram:['broken','mixed','scrambled','confused','shuffled','jumbled','tangled','twisted','rebuilt','reformed','reworked','ruined','damaged','disturbed','shaken','stirred','wild','crazy','mad','drunk','awful','terrible','strange','unusual','messy','upset','odd','oddly','novel'],
+  head:['initially','originally','opening','firstly','a trio of:3','a pair of:2','a couple of:2','a brace of:2','a quartet of:4'],
+  tail:['finally','ultimately','lastly','closing','ending'],
+  outer:['outskirts','borders','edges','extremes','outwardly','boundary'],
+  dropout:['trimmed','peeled','shelled','skinned','stripped','shucked','husked','pared','topped and tailed'],
+  double:['doubled','double','twice','twofold','repeated','repeatedly','duplicated','again','tripled:3','thrice:3'],
+  middle:['heart','core','centre','center','middle','innards','kernel'],
+  alternate:['evenly','regularly','alternately','alternate','intermittently','periodically'],
+  remove:['without','losing','dropping','missing','lacking','shedding','removing','ejecting']
+};
+let custom={};try{custom=JSON.parse(localStorage.getItem('cw-ind')||'{}')||{}}catch(e){custom={}}
+function saveC(){try{localStorage.setItem('cw-ind',JSON.stringify(custom))}catch(e){}}
+function lexEntries(){
+  const out=[],add=(t,s)=>{const m=s.trim().toLowerCase().match(/^(.*?)(?::(\d+))?$/),ph=norm(m[1]);if(ph)out.push({t,ph:ph.split(' '),n:+m[2]||1})};
+  for(const t in custom)(custom[t]||[]).forEach(s=>add(t,s));
+  for(const t in DEF)DEF[t].forEach(s=>add(t,s));
+  return out.sort((a,b)=>b.ph.length-a.ph.length);
+}
+function drawLex(){
+  const box=$('indList');box.innerHTML='';
+  Object.keys(TYPES).forEach(t=>{
+    const c=el('div','card lex'),h=el('h3','',TYPES[t]);h.appendChild(el('span','shl',' – '+SH[t]));c.appendChild(h);c.appendChild(el('div','ex',EX[t]));
+    c.appendChild(el('div','sub','Built in: '+DEF[t].join(', ')));
+    c.appendChild(el('label','','Your words, comma separated'));
+    const ta=el('textarea');ta.value=(custom[t]||[]).join(', ');
+    ta.oninput=()=>{custom[t]=ta.value.split(/[,\n]/).map(s=>s.trim().toLowerCase()).filter(Boolean);saveC()};
+    c.appendChild(ta);box.appendChild(c);
+  });
+  const rc=el('div','card lex'),rh=el('h3','','Replacement');rh.appendChild(el('span','shl',' – rep'));rc.appendChild(rh);
+  rc.appendChild(el('div','ex','Swaps a piece for another word or phrase. Use it in Custom, e.g. “rep: fishing tool = rod, reel”, and the results appear alongside the other replacements. It has no built-in words and no indicator list.'));
+  box.appendChild(rc);
+}
+drawLex();
+$('auto').onclick=()=>{
+  const toks=$('bc').value.split(/\s+/).filter(Boolean),E=lexEntries();let n=0;
+  curG=null;E.forEach(e=>{for(let i=0;i+e.ph.length<=toks.length;i++){
+    if(e.ph.every((w,k)=>!bm[i+k]&&norm(toks[i+k])===w)){const g=++gctr;e.ph.forEach((_,k)=>{bm[i+k]={t:e.t,n:e.n,g}});n++}}});
+  chips();$('bmsg').textContent=n?'Marked '+n+' indicator'+(n===1?'':'s')+'. Check they’re right and tap any to unmark.':'No known indicators found. Add yours in the Indicators tab.';
+};
+$('edit').onclick=async()=>{
+  try{
+    const p=await decC($('ecode').value);if(!p.c||!p.a||!Array.isArray(p.d))throw 0;
+    $('bt').value=p.t||'';$('bc').value=p.c;$('ba').value=ansDisp(p);
+    curG=null;bm={};Object.keys(syn).forEach(k=>delete syn[k]);
+    {let pg=null,pi=-9;p.d.slice().sort((a,b)=>a-b).forEach(i=>{if(i!==pi+1||pg==null)pg=++gctr;bm[i]={t:'def',n:1,g:pg};pi=i})}normI(p.i||[]).forEach(gp=>{const g=++gctr;gp.w.forEach(i=>{bm[i]={t:gp.t,n:gp.n||1,g}})});
+    const toks=p.c.split(/\s+/).filter(Boolean);legacyR=[];
+    (p.r||[]).forEach(x=>{
+      const opts=Array.isArray(x[1])?x[1]:[x[1]],key=norm(x[0]),idxs=[];
+      toks.forEach((t,i)=>{if(norm(t)===key)idxs.push(i)});
+      if(key&&!key.includes(' ')&&idxs.length){idxs.forEach(i=>{if(!bm[i])bm[i]='fodder'});syn[key]=opts.join(', ')}
+      else legacyR.push([x[0],opts]);
+    });
+    $('bcx').value=(p.x||[]).map(c=>(c[3]?'custom ('+c[3]+') : ':c[2]?c[2]+' : ':'')+c[0].join(' + ')+' = '+c[1].join(', ')).join('\n');if((p.x||[]).length)$('advx').open=true;
+    $('out').classList.add('hide');$('copy').classList.add('hide');
+    recSteps=Array.isArray(p.s)?p.s:[];recUI();
+    chips();$('emsg').textContent='Loaded. Make your changes above, then press Make share code.';
+    $('bt').scrollIntoView({behavior:'smooth',block:'center'});
+  }catch(e){$('emsg').textContent='That code doesn’t look right. Check you pasted the whole thing.'}
+};
+/* Medals and screenshake */
+const medalT=[];
+function starSVG(k){
+  const pts=(R,r,rot)=>{let s='';for(let i=0;i<10;i++){const a=((rot==null?-90:rot)+i*36)*Math.PI/180,d=i%2?r:R;s+=(100+d*Math.cos(a)).toFixed(1)+','+(100+d*Math.sin(a)).toFixed(1)+' '}return s};
+  const C={bronze:['#f0b37a','#b87333','#6b3f17'],silver:['#ffffff','#c9d0da','#7b8794'],gold:['#fff3a8','#f4c430','#9a6b05']}[k];
+  const grad='<defs><linearGradient id="g'+k+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+C[0]+'"/><stop offset=".55" stop-color="'+C[1]+'"/><stop offset="1" stop-color="'+C[2]+'"/></linearGradient></defs>';
+  let b='';
+  if(k==='gold'){
+    
+    
+    b+='<polygon points="'+pts(86,34)+'" fill="url(#g'+k+')" stroke="'+C[2]+'" stroke-width="3" stroke-linejoin="round"/>';
+    
+  }else{
+    b+='<polygon points="'+pts(84,34)+'" fill="url(#g'+k+')" stroke="'+C[2]+'" stroke-width="4" stroke-linejoin="round"/>';
+    b+='<polygon points="'+pts(46,20)+'" fill="rgba(255,255,255,.28)"/>';
+  }
+  return '<svg viewBox="0 0 200 200" aria-hidden="true">'+grad+b+'</svg>';
+}
+function shake(a,d){
+  const m=document.querySelector('main');m.style.setProperty('--a',a+'px');m.style.setProperty('--d',d+'s');
+  m.classList.remove('shake');void m.offsetWidth;m.classList.add('shake');setTimeout(()=>m.classList.remove('shake'),d*1000+60);
+}
+const LAY={1:[[0,140,0]],2:[[-70,120,0],[70,120,0]],3:[[-108,84,-12],[108,84,12],[0,124,0]]},ZI={1:[2],2:[2,1],3:[2,2,1]};
+function place(s,x,sz,rot,z){s.style.width=sz+'px';s.style.height=sz+'px';s.style.zIndex=z;s.style.transform='translateX(calc(-50% + '+x+'px)) rotate('+rot+'deg)'}
+function medal(k,n){
+  const m=$('medal'),had=m.children.length;m.className=k;m.dataset.n=n;
+  [...m.children].forEach(s=>{s.innerHTML=starSVG(k);s.classList.remove('pulse');void s.offsetWidth;s.classList.add('pulse')});
+  if(n>had){
+    const s=el('span','star'+(n===1?' pop':''));s.innerHTML=starSVG(k);
+    const st=n===1?[0,100,0]:n===2?[0,140,0]:[0,118,0];
+    place(s,st[0],st[1],st[2],0);s.style.opacity=n===3?0:1;m.appendChild(s);void s.offsetWidth;
+  }
+  [...m.children].forEach((s,i)=>{place(s,LAY[n][i][0],LAY[n][i][1],LAY[n][i][2],ZI[n][i]);s.style.opacity=1});
+}
+function celebrate(){
+  const steps={easy:['bronze'],medium:['bronze','silver'],hard:['bronze','silver','gold']}[level];
+  const base={easy:900,medium:1100,hard:1300}[level],amp=[[5,.5],[9,.6],[14,.85]];
+  steps.forEach((k,i)=>medalT.push(setTimeout(()=>{shake(amp[i][0],amp[i][1]);medal(k,i+1)},base+i*850)));
+}
+
+/* History */
+function loadHH(){try{return JSON.parse(localStorage.getItem('cw-hist')||'[]')||[]}catch(e){return[]}}
+function saveHH(h){try{localStorage.setItem('cw-hist',JSON.stringify(h))}catch(e){}}
+function rec(ms,n,gave){const h=loadHH();h.unshift({t:P.t||'Untitled puzzle',ts:Date.now(),ms,hints:n,level,gave:!!gave,code:enc(P)});saveHH(h.slice(0,100))}
+function drawHist(){
+  const h=loadHH(),st=$('stats'),box=$('hlist');st.innerHTML='';box.innerHTML='';
+  $('hclr').classList.toggle('hide',!h.length);
+  if(!h.length){st.appendChild(el('div','sub','No solved puzzles yet. Solve one and it will show up here.'));return}
+  const sv=h.filter(x=>!x.gave),gu=h.length-sv.length;
+  const cnt={easy:0,medium:0,hard:0};sv.forEach(x=>{if(cnt[x.level]!=null)cnt[x.level]++});
+  st.appendChild(el('strong','','Solved: '+sv.length+(gu?' · Gave up: '+gu:'')));
+  st.appendChild(el('div','hmeta','Easy ★ '+cnt.easy+' · Medium ★★ '+cnt.medium+' · Hard ★★★ '+cnt.hard));
+  if(sv.length){const best=Math.min(...sv.map(x=>x.ms)),avg=sv.reduce((a,x)=>a+x.ms,0)/sv.length;st.appendChild(el('div','hmeta','Fastest '+fmt(best)+' · Average '+fmt(avg)))}
+  h.forEach(x=>{
+    const c=el('div','card'),r=el('div','hrow'),left=el('div');
+    left.appendChild(el('strong','',x.t));
+    left.appendChild(el('div','hmeta',new Date(x.ts).toLocaleDateString()+' · '+fmt(x.ms)+(x.hints?' · lowered '+x.hints+'×':'')+' · '+x.level+' '+(()=>{const n=x.gave?0:({easy:1,medium:2,hard:3}[x.level]||0);return '★'.repeat(n)+'☆'.repeat(3-n)+' '+n+'/3'+(x.gave?' · gave up':'')})()));
+    const b=el('button','pill sm','Play again');
+    b.onclick=()=>{try{load(dec(x.code));show('P')}catch(e){}};
+    r.appendChild(left);r.appendChild(b);c.appendChild(r);box.appendChild(c);
+  });
+}
+let armed=false;
+$('hclr').onclick=()=>{
+  const b=$('hclr');
+  if(!armed){armed=true;b.textContent='Tap again to clear';setTimeout(()=>{armed=false;b.textContent='Clear history'},3000);return}
+  saveHH([]);armed=false;b.textContent='Clear history';drawHist();
+};
+function customCombos(){return $('bcx').value.split('\n').map(l=>l.split('=')).filter(x=>x.length===2&&x[0].trim()&&x[1].trim()).map(x=>{const sp=splitInd(x[0]),lm=sp[0].match(/^\s*custom\s*\(([^)]*)\)\s*$/i),ind=lm?'':norm(sp[0]),pc=sp[1];const r=[pc.split('+').map(t=>norm(t)).filter(Boolean),x[1].split(/[|,]/).map(t=>t.trim()).filter(Boolean),ind];if(lm&&lm[1].trim())r.push(lm[1].trim());return r}).filter(x=>x[0].length&&x[1].length)}
+$('mk').onchange=()=>{curG=null;$('cnrow').classList.toggle('hide',$('mk').value!=='custom');$('nrow').classList.toggle('hide',!['head','tail','first','last','dropout'].includes($('mk').value));chips()};
+$('cn').oninput=()=>{
+  if(curG==null)return;
+  const nt='custom:'+(norm($('cn').value)||'custom');let hit=false;
+  Object.keys(bm).forEach(k=>{const v=bm[k];if(v&&v.g===curG&&String(v.t).startsWith('custom:')){v.t=nt;hit=true}});
+  if(hit)chips();
+};
+$('sdone').onclick=()=>{curG=null;chips()};
+
+/* Preview, recording and solution card */
+let previewMode=false,pvLevel='hard',pvT=null,snap=null,recording=false,curRec=[],recSteps=[];
+const solT=[];
+function takeSnap(){
+  if(!P)return null;
+  return{P,pieces:JSON.stringify(pieces),sel:[...sel],hist:[...hist],hints,elapsed:Date.now()-t0,done,level,defHint,indHint,lenHint,ana,
+    fin:$('fin').innerHTML,finHide:$('fin').classList.contains('hide'),playHide:$('playarea').classList.contains('hide'),gave:$('fin').classList.contains('gave'),msg:$('msg').innerHTML,share:$('share').value,shareHide:$('share').classList.contains('hide'),time:$('time').textContent,sol:$('sol').textContent,
+    medal:$('medal').innerHTML,medalCls:$('medal').className,medalN:$('medal').dataset.n,title:$('ptitle').textContent}
+}
+function putSnap(o){
+  medalT.forEach(clearTimeout);medalT.length=0;clearInterval(tick);
+  if(!o){P=null;$('game').classList.add('hide');$('ld').open=true;return}
+  P=o.P;pieces=JSON.parse(o.pieces);sel=o.sel;hist=o.hist;hints=o.hints;t0=Date.now()-o.elapsed;done=o.done;level=o.level;defHint=o.defHint;indHint=o.indHint;lenHint=o.lenHint;ana=o.ana;
+  $('game').classList.remove('hide');$('ptitle').textContent=o.title;$('msg').innerHTML=o.msg;
+  $('fin').innerHTML=o.fin;$('fin').classList.toggle('hide',o.finHide);$('playarea').classList.toggle('hide',o.playHide);$('fin').classList.toggle('gave',o.gave);
+  $('share').value=o.share;$('share').classList.toggle('hide',o.shareHide);$('time').textContent=o.time;
+  $('medal').innerHTML=o.medal;$('medal').className=o.medalCls;if(o.medalN)$('medal').dataset.n=o.medalN;
+  tick=setInterval(()=>{if(!done)$('time').textContent=fmt(Date.now()-t0)},500);
+  render();if(done)$('sol').textContent=o.sol;
+}
+function enterPreview(){
+  if(previewMode)return;
+  snap=takeSnap();previewMode=true;
+  $('pvbox').appendChild($('game'));
+  refreshPreview();
+}
+function leavePreview(){
+  if(!previewMode)return;
+  if(recording)finishRec();
+  previewMode=false;clearTimeout(pvT);
+  $('gameslot').appendChild($('game'));
+  putSnap(snap);snap=null;
+}
+function schedulePreview(){if(!previewMode||recording)return;clearTimeout(pvT);pvT=setTimeout(refreshPreview,350)}
+function refreshPreview(){
+  if(!previewMode||recording)return;
+  const keep=$('bmsg').textContent,p=build();$('bmsg').textContent=keep;
+  if(!p){clearInterval(tick);medalT.forEach(clearTimeout);$('game').classList.add('hide');$('pvmsg').textContent='Add a clue and an answer, and mark the definition, to see the preview.';return}
+  $('pvmsg').textContent='';
+  load(p);level=pvLevel;render();
+}
+['bt','bc','ba','bcx','mn'].forEach(id=>$(id).addEventListener('input',schedulePreview));
+
+function recUI(){
+  const b=$('recbtn');b.classList.toggle('recording',recording);b.textContent=recording?'Recording… tap to finish':'Record solution';
+  $('recclr').classList.toggle('hide',!recSteps.length||recording);
+  $('recmsg').textContent=recording?'Solve the puzzle in the preview. Each swap or indicator step is recorded, and Undo removes the last step. Tap the button again when you reach the answer.':(recSteps.length?'Solution recorded: '+recSteps.length+' step'+(recSteps.length===1?'':'s')+'. It is saved in the share code and shown when a player gives up.':'');
+}
+function finishRec(){
+  const n=curRec.length,ok=n&&solved();
+  recording=false;
+  if(n){recSteps=curRec.slice();if(P)P.s=recSteps}
+  curRec=[];recUI();
+  if(!n)$('recmsg').textContent='Nothing was recorded.'+(recSteps.length?' Your earlier solution is kept.':'');
+  else if(!ok)$('recmsg').textContent='Recorded '+n+' step'+(n===1?'':'s')+', but the clue wasn’t at the answer yet. Record again if you meant to finish.';
+  if(previewMode)refreshPreview();
+}
+$('recbtn').onclick=()=>{
+  if(recording){finishRec();return}
+  if(!previewMode)return;
+  const keep=$('bmsg').textContent,p=build();$('bmsg').textContent=keep;
+  if(!p){$('recmsg').textContent='Add a clue and an answer, and mark the definition, first.';return}
+  clearTimeout(pvT);recording=true;curRec=[];
+  load(p);level=pvLevel;render();recUI();
+};
+$('recclr').onclick=()=>{recSteps=[];if(P)P.s=undefined;recUI()};
+recUI();
+
+function showSolution(){
+  if(!P||!P.s||!P.s.length)return;
+  solT.forEach(clearTimeout);solT.length=0;
+  const ov=el('div','ovl'),card=el('div','tcard'),list=el('div','');
+  card.appendChild(el('div','tt','How it’s done'));
+  card.appendChild(el('div','sub',(P.t?P.t+' · ':'')+P.c));
+  card.appendChild(list);
+  const x=el('button','pill','Close');x.style.marginTop='12px';x.onclick=()=>{solT.forEach(clearTimeout);ov.remove()};
+  card.appendChild(x);ov.appendChild(card);document.body.appendChild(ov);
+  P.s.forEach((st,i)=>solT.push(setTimeout(()=>{
+    const r=el('div','step');r.appendChild(el('span','sf',st.f+' → '));r.appendChild(el('strong','',String(st.t).toUpperCase()));
+    if(st.l)r.appendChild(el('span','sl',' · '+st.l));list.appendChild(r);r.scrollIntoView({block:'nearest'})},700+i*1100)));
+  solT.push(setTimeout(()=>{const r=el('div','step fin');r.appendChild(el('strong','','Answer: '+ansDisp(P).toUpperCase()));list.appendChild(r);r.scrollIntoView({block:'nearest'})},700+P.s.length*1100));
+}
+
+/* Finish screen */
+function cap(w){return w?w.charAt(0).toUpperCase()+w.slice(1):w}
+function flowFromPieces(){
+  const rest=pieces.find(q=>!q.def),out=[];
+  (function walk(q){if(!q||!q.from)return;q.from.forEach(walk);out.push({src:q.from.map(x=>({w:x.w,i:x.ind?1:0,m:x.made?1:0})),t:q.w})})(rest);
+  if(out.length)out[out.length-1].fin=true;
+  return out;
+}
+function showFin(solvedIt){
+  const steps=solvedIt?flowFromPieces():(P.s||[]).map((st,i,a)=>({src:st.src||String(st.f).split(' + ').map(w=>({w,i:0,m:0})),t:st.t,fin:i===a.length-1}));
+  $('playarea').classList.add('hide');$('fin').classList.remove('hide');$('fin').classList.toggle('gave',!solvedIt);
+  $('fclue').textContent=cap(P.c);
+  const fl=$('flow');fl.innerHTML='';
+  steps.forEach((st,i)=>{
+    const row=el('div','fl-row'),L=el('div','fl-src');
+    let prev=null;st.src.forEach((x,k)=>{if(k)L.appendChild(document.createTextNode(' '));if(x.i&&prev&&prev.i&&prev.node){prev.node.textContent+=' '+x.w;return}const nd=el('span',(x.i?'ind ':'')+(x.m?'up':''),x.w);L.appendChild(nd);prev={i:x.i,node:nd}});
+    row.appendChild(L);row.appendChild(el('div','fl-arr','→'));
+    row.appendChild(el('div','fl-res'+(st.fin?' fin':''),String(st.t).toUpperCase()));
+    row.style.animationDelay=(0.25+i*0.5)+'s';fl.appendChild(row);
+  });
+  $('fans').textContent=ansDisp(P).toUpperCase();
+  const toks=P.c.split(/\s+/).filter(Boolean);
+  $('fdef').textContent=cap(P.d.map(i=>toks[i]).filter(Boolean).map(clean).join(' ').toLowerCase());
+  const tm=fmt(Date.now()-t0),stars='★'.repeat({easy:1,medium:2,hard:3}[level]);
+  $('fsum').textContent=solvedIt?stars+' Solved in '+tm+' · '+cap(level)+(hints?' · lowered '+hints+'×':''):'Gave up after '+tm;
+  $('fin').scrollIntoView&&$('fin').scrollIntoView({block:'nearest'});
+}
+$('fin').addEventListener('click',e=>{
+  if(e.target.closest&&e.target.closest('#replay')&&P){load(P);if(previewMode){level=pvLevel;render()}}
+});
+
+/* Clear the whole builder */
+let bcArmed=false;
+$('bclear').onclick=()=>{
+  const b=$('bclear');
+  if(!bcArmed){bcArmed=true;b.textContent='Tap again to clear all';setTimeout(()=>{bcArmed=false;b.textContent='Clear'},3000);return}
+  bcArmed=false;b.textContent='Clear';
+  recording=false;curRec=[];recSteps=[];
+  bm={};curG=null;gctr=0;Object.keys(syn).forEach(k=>delete syn[k]);
+  legacyR=[];['bt','bc','ba','bcx','ecode','out','cn'].forEach(id=>{$(id).value=''});$('cnrow').classList.add('hide');
+  $('mk').value='def';$('mn').value=1;$('nrow').classList.add('hide');
+  $('advx').open=true;
+  $('out').classList.add('hide');$('copy').classList.add('hide');
+  $('bmsg').textContent='';$('emsg').textContent='';
+  recUI();chips();
+  if(previewMode){clearTimeout(pvT);refreshPreview()}
+};
+
+/* Tutorial */
+let tutMode=false,tutSnap=null,tutOpen=-1;const tutDone={};
+const LESSONS=[
+{n:'Replacement',h:'No indicator needed: a word is swapped for a word that means the same. “Timber” can be LOG, so “record” (a log) is the definition and “timber” is the fodder. Tap timber, then pick LOG.',p:{c:'Record timber',d:[0],a:'log',r:[['timber',['wood','beam','log']]]}},
+{n:'Container',h:'“Holding” says one word goes inside another. Tap holding, bet and a, then choose the nesting that makes a word: BE(A)T.',p:{c:'Defeat bet holding a',d:[0],a:'beat',i:[{w:[2],t:'container'}]}},
+{n:'Reversal',h:'“Returning” says to read the word backwards: POTS becomes STOP.',p:{c:'Halt returning pots',d:[0],a:'stop',i:[{w:[1],t:'reversal'}]}},
+{n:'Join',h:'“With” says to stick the pieces together in order: HOB and BY make HOBBY.',p:{c:'Pastime hob with by',d:[0],a:'hobby',i:[{w:[2],t:'join'}]}},
+{n:'Drop first letter',h:'“Beheaded” means the first letter is cut off: PRICE loses its P.',p:{c:'Grain beheaded price',d:[0],a:'rice',i:[{w:[1],t:'first'}]}},
+{n:'Drop last letter',h:'“Curtailed” means the last letter is cut off: PEARL loses its L.',p:{c:'Fruit curtailed pearl',d:[0],a:'pear',i:[{w:[1],t:'last'}]}},
+{n:'Anagram',h:'“Mixed” says to rearrange the letters: EVIL becomes VILE. Several arrangements are offered, so choose the real word.',p:{c:'Nasty mixed evil',d:[0],a:'vile',i:[{w:[1],t:'anagram'}]}},
+{n:'First letters',h:'“Initially” says to take the first letter of each word: Big, Annoying, Toad gives BAT.',p:{c:'Flier initially big annoying toad',d:[0],a:'bat',i:[{w:[1],t:'head',n:1}]}},
+{n:'Last letters',h:'“Finally” says to take the last letter of each word: patH, treE, faN gives HEN.',p:{c:'Bird finally path tree fan',d:[0],a:'hen',i:[{w:[1],t:'tail',n:1}]}},
+{n:'Outer letters',h:'“Outskirts of” keeps only the edges of a word. This indicator is two words, so tap both: MILE keeps its M and E.',p:{c:'Self outskirts of mile',d:[0],a:'me',i:[{w:[1,2],t:'outer'}]}},
+{n:'Middle letters',h:'“Heart of” keeps the middle and throws away the edges: BARED loses its B and D.',p:{c:'Exist heart of bared',d:[0],a:'are',i:[{w:[1,2],t:'middle'}]}},
+{n:'Double',h:'“Doubled” says to write the piece twice in a row: BON becomes BONBON.',p:{c:'Sweet bon doubled',d:[0],a:'bonbon',i:[{w:[2],t:'double'}]}},
+{n:'Drop outer letters',h:'“Trimmed” takes off the first and last letters: STUBS loses its S at each end and leaves TUB. Add a number in the builder to take off more from each end.',p:{c:'Vessel trimmed stubs',d:[0],a:'tub',i:[{w:[1],t:'dropout'}]}},
+{n:'Alternate letters',h:'“Oddly” takes the 1st, 3rd, 5th letters of HEARTS: H, A, T. (“Evenly” would take the 2nd, 4th, 6th.) Both are offered, so choose the word.',p:{c:'Cap oddly hearts',d:[0],a:'hat',i:[{w:[1],t:'alternate'}]}},
+{n:'Custom indicator',h:'Some steps have no built-in type, so the author names their own and writes a rule for it. Here “swapped” has a rule that puts the second piece before the first: PET and CAR become CARPET.',p:{c:'Floor covering swapped pet car',d:[0,1],a:'carpet',i:[{w:[2],t:'custom:swapped'}],x:[[['*1','*2'],['*2*1'],'','swapped']]}},
+{n:'Remove',h:'“Losing” says to take one piece out of the other: remove ACHE from HEADACHE.',p:{c:'Boss headache losing ache',d:[0],a:'head',i:[{w:[2],t:'remove'}]}}
+];
+function loadTut(k){
+  const L=LESSONS[k];load(JSON.parse(JSON.stringify(Object.assign({t:L.n},L.p))));level='easy';render();say('');
+}
+function tutMarks(){document.querySelectorAll('#tutList .tutc').forEach((d,k)=>{const s=d.querySelector('summary');let m=s.querySelector('.tok');if(tutDone[k]&&!m){s.appendChild(el('span','tok','✓'))}})}
+function openLesson(k){
+  tutOpen=k;
+  document.querySelectorAll('#tutList .tutc').forEach((d,j)=>{if(j!==k&&d.open)d.open=false});
+  const d=document.querySelectorAll('#tutList .tutc')[k];d.open=true;
+  d.querySelector('.slot').appendChild($('game'));$('game').classList.remove('hide');
+  loadTut(k);
+}
+function drawTut(){
+  const box=$('tutList');box.innerHTML='';
+  LESSONS.forEach((L,k)=>{
+    const d=el('details','card tutc'),sm=el('summary','',(k+1)+'. '+L.n);d.appendChild(sm);
+    d.appendChild(el('div','ex',L.h));
+    d.appendChild(el('div','slot'));
+    const r=el('div','row tutrow');const b=el('button','pill sm','Reset');b.onclick=()=>{if(tutOpen===k)loadTut(k)};r.appendChild(b);
+    const it=L.p.i&&L.p.i[0];
+    if(it){
+      const used=L.p.c.split(/\s+/).filter((_,j)=>it.w.includes(j)).join(' ').toLowerCase();
+      const ex=(DEF[it.t]||[]).filter(x=>x.indexOf(':')<0&&x!==used).slice(0,4);
+      if(ex.length)r.appendChild(el('span','tutex','Other indicators: '+ex.join(', ')))
+    }
+    d.appendChild(r);
+    d.addEventListener('toggle',()=>{if(d.open&&tutMode&&tutOpen!==k)openLesson(k)});
+    box.appendChild(d);
+  });
+}
+function enterTut(){
+  if(tutMode)return;
+  tutSnap=takeSnap();previewMode=true;tutMode=true;$('game').classList.add('tut');
+  openLesson(0);
+}
+function leaveTut(){
+  if(!tutMode)return;
+  tutMode=false;previewMode=false;tutOpen=-1;$('game').classList.remove('tut');
+  document.querySelectorAll('#tutList .tutc').forEach(d=>{d.open=false});
+  $('gameslot').appendChild($('game'));
+  putSnap(tutSnap);tutSnap=null;
+}
+drawTut();
+</script>
+</body>
+</html>
