@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@400;700&display=swap">
 <style>
-:root{--bg:#f4efe1;--fg:#1c2030;--chip:#fffdf6;--yel:#edd373;--ink:#1c1b17;--org:#c97c30;--blue:#5f84df;--mut:#7a7f90;--line:#d6cfb8;--serif:"Source Serif 4",Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color-scheme:light dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root{--bg:#f4efe1;--fg:#1c2030;--chip:#fffdf6;--yel:#edd373;--yel2:#c8b568;--ink:#1c1b17;--org:#c97c30;--blue:#5f84df;--mut:#7a7f90;--line:#d6cfb8;--serif:"Source Serif 4",Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color-scheme:light dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1a1f2b;--fg:#f4f1e6;--chip:#263042;--mut:#8b93a7;--line:#33405a}}
 :root[data-theme="dark"]{--bg:#1a1f2b;--fg:#f4f1e6;--chip:#263042;--mut:#8b93a7;--line:#33405a}
 @media(hover:hover) and (pointer:fine){:root:not([data-theme="light"]){--bg:#1a1f2b;--fg:#f4f1e6;--chip:#263042;--mut:#8b93a7;--line:#33405a;color-scheme:dark}}
@@ -27,10 +27,13 @@ main{max-width:560px;margin:0 auto;padding:14px 14px 48px}
 .pill.sm{padding:6px 14px;font-size:.9rem}
 .tabs{display:flex;flex-wrap:wrap;gap:8px}
 .ptitle{text-align:center;margin:16px 0 6px;font-size:1.05rem}
+.dnote{text-align:center;font-style:italic;font-size:.85rem;color:var(--mut);margin:8px 0 0}
+.tut .dnote{display:none}
+#tip{position:fixed;display:none;z-index:99;max-width:230px;padding:7px 10px;border-radius:8px;background:var(--fg);color:var(--bg);font:500 .85rem/1.3 var(--serif);text-align:left;pointer-events:none;box-shadow:0 2px 10px rgba(0,0,0,.3)}
 .modes{display:flex;justify-content:center;align-items:center;gap:8px;color:var(--mut)}
 .clue{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px;margin:26px 0 10px;font:700 1.5rem var(--serif)}
 .w{font:inherit;color:var(--fg);background:var(--chip);border:3px solid var(--yel);border-radius:10px;padding:4px 12px;cursor:pointer}
-.w.made{border-color:var(--blue)}
+.w.made{border-color:var(--yel2)}
 .made{text-transform:uppercase;letter-spacing:.04em;font-size:1.2rem}
 .defw{font-weight:400;padding:4px 12px;border-bottom:3px solid var(--fg)}
 .w.defb{background:none;border-color:transparent;border-bottom:3px solid var(--fg);border-radius:0;font-weight:400}
@@ -165,7 +168,8 @@ main.shake{animation:shake var(--d,.55s) ease-in-out}
     <div id="game" class="hide">
     <div class="ptitle" id="ptitle"></div>
     <div id="playarea">
-    <div class="modes"><button id="mEasy" class="pill sm">Easy</button><button id="mMed" class="pill sm">Medium</button><button id="mHard" class="pill sm on">Hard</button><span id="time">0:00</span></div>
+    <div class="modes"><button id="mEasy" class="pill sm" data-tip="Definition marked, indicator words underlined when selected, and the solution length shown.">Easy</button><button id="mMed" class="pill sm" data-tip="Definition marked.">Medium</button><button id="mHard" class="pill sm on" data-tip="No help.">Hard</button><span id="time">0:00</span></div>
+    <div class="dnote" id="dnote">When you lower the difficulty you cannot go back up unless you reset the puzzle.</div>
     <div class="clue" id="clue"></div>
     <div id="opts"></div>
     <div class="h2">Solution</div>
@@ -194,7 +198,7 @@ main.shake{animation:shake var(--d,.55s) ease-in-out}
     <label for="mk">Mark words as</label>
     <select id="mk">
       <option value="def">Definition</option><option value="fodder">Fodder (gets swapped)</option>
-      <option value="join">Join indicator</option><option value="container">Container indicator</option><option value="reversal">Reversal indicator</option><option value="anagram">Anagram indicator</option><option value="head">First-letters indicator (e.g. “a trio of”)</option><option value="tail">Last-letters indicator</option><option value="remove">Remove indicator</option><option value="first">Drop-first indicator</option><option value="last">Drop-last indicator</option><option value="alternate">Alternate-letters indicator</option><option value="middle">Middle indicator</option><option value="outer">Outer letters/words indicator</option><option value="dropout">Drop-outer-letters indicator</option><option value="double">Double (repeat) indicator</option><option value="custom">Custom indicator (name it)</option>
+      <option value="join">Join indicator</option><option value="container">Container indicator</option><option value="reversal">Reversal indicator</option><option value="anagram">Anagram indicator</option><option value="head">First-letters indicator (e.g. “a trio of”)</option><option value="tail">Last-letters indicator</option><option value="remove">Remove indicator</option><option value="first">Drop-first indicator</option><option value="last">Drop-last indicator</option><option value="alternate">Alternate-letters indicator</option><option value="middle">Middle indicator</option><option value="outer">Outer letters/words indicator</option><option value="dropout">Drop-outer-letters indicator</option><option value="double">Double (repeat) indicator</option><option value="half">Half (halve) indicator</option><option value="custom">Custom indicator (name it)</option>
     </select>
     <div class="row"><button class="pill sm hide" id="sdone">Selection complete</button></div>
     <div id="cnrow" class="hide"><label for="cn">Name of your custom indicator (e.g. doubled)</label><input id="cn" placeholder="doubled"></div>
@@ -202,7 +206,7 @@ main.shake{animation:shake var(--d,.55s) ease-in-out}
     <div class="chips" id="chips"></div>
     <div class="row"><button class="pill sm" id="auto">Auto-detect indicators</button></div>
     <details class="adv" id="advm"><summary>How marking words works</summary>
-    <p class="sub">Pick a kind, then tap clue words. Tap a marked word again to unmark it. For a multi-word indicator like “a trio of”, tap its words in turn, then press Selection complete (or change the type) to finish it. Each finished selection gets its own border colour. Tap a word in one to edit it again, and once more to remove it.</p></details>
+    <p class="sub">Known indicators are marked as you type. Pick a kind, then tap clue words. Every selection stays open until you press Selection complete, so changing the kind or the number of letters meanwhile changes that selection. Fodder words are the exception: they need no completing. Tap a marked word to reopen its selection, and once more to remove it. Tap neighbouring words while it is open to make it longer.</p></details>
     <div id="synh" class="hide"><label>Synonyms for any word (definition and indicator words too) to add red herrings, comma separated. Words inside a multi-word indicator can have them too, but the indicator only works while all its words are in their original form.</label><div id="syn"></div></div>
     <label for="ba">Answer (for several words use spaces or dashes, like “ice cream” or “well-known”)</label><input id="ba" placeholder="rebel">
     <details class="adv" id="advx" open><summary>Custom (optional)</summary>
@@ -248,7 +252,7 @@ main.shake{animation:shake var(--d,.55s) ease-in-out}
   <div id="tutList"></div>
 </section>
 <section id="vI" class="hide">
-  <p class="sub" style="margin-top:16px">Clue Workshop starts with a short list of common indicator words for each type. Add your own below, separated by commas. Phrases work too, like “a trio of”, and for the First/Last letters types you can add a number after a colon, like “a trio of:3”. Each type shows its shorthand after a dash. In Custom, start a line with a shorthand and a colon (or a dash) to tie it to that type of indicator, or with “rep” to add to the Replacement options. They’re saved in this browser and used when you press “Auto-detect indicators” in Build.</p>
+  <p class="sub" style="margin-top:16px">These are the words Clue Workshop recognises as indicators. They are marked automatically as you type a clue in Build. The lists live in a file called indicators.json next to this page: edit it on GitHub and commit to add or remove words. Phrases work, like “a trio of”, and for the First/Last letters types you can add a number after a colon, like “a trio of:3”. Each type shows its shorthand after a dash, for use in Custom rules.</p>
   <div id="indList"></div>
 </section>
 </main>
@@ -274,10 +278,44 @@ function unpack(o){
   if(o.s)p.s=o.s.map(e=>({t:e[0],l:e[1],f:e[2].map(q=>q[0]).join(' + '),src:e[2].map(q=>({w:q[0],i:q[1]&1?1:0,m:q[1]&2?1:0}))}));
   return p;
 }
+/* Format 3 (prefix "."): plain separated text, recorded steps point at clue words or earlier steps instead of repeating them, then deflate. The encoder decodes its own result and keeps it only if it matches exactly. */
+const US='\x1f',RS='\x1e',GS='\x1d',FS='\x1c';
+function ser3(p){
+  const toks=String(p.c).split(/\s+/).filter(Boolean).map(clean),S=p.s||[];
+  const isI=k=>(p.i||[]).some(g=>g.w.includes(k))?1:0;
+  const last=S.length?S[S.length-1].t:null;
+  const refs=(st,j)=>st.src.map(q=>{
+    if(!q.m){const k=toks.findIndex((w,k)=>w===q.w&&isI(k)===(q.i?1:0));if(k>=0)return String(k)}
+    else for(let u=j-1;u>=0;u--)if(S[u].t===q.w)return String(toks.length+u);
+    return 'L'+((q.i?1:0)+(q.m?2:0))+q.w;
+  }).join(',');
+  return[p.t||'',p.c,last!==null&&last===p.a?'':p.a,(p.d||[]).join(','),p.e||'',
+    (p.r||[]).map(x=>x[0]+GS+x[1].join(FS)).join(RS),
+    (p.i||[]).map(g=>g.w.join(',')+GS+g.t+GS+g.n).join(RS),
+    (p.x||[]).map(c=>c[0].join('+')+GS+c[1].join(',')+GS+c[2]+(c.length>3?GS+c[3]:'')).join(RS),
+    S.map((st,j)=>st.t+GS+st.l+GS+refs(st,j)).join(RS)].join(US);
+}
+function de3(str){
+  const f=str.split(US);if(f.length!==9)throw 0;
+  const toks=f[1].split(/\s+/).filter(Boolean).map(clean),I=f[6]?f[6].split(RS).map(x=>{const q=x.split(GS);return{w:q[0].split(',').map(Number),t:q[1],n:+q[2]}}):[];
+  const isI=k=>I.some(g=>g.w.includes(k))?1:0,S=[];
+  if(f[8])f[8].split(RS).forEach(rec=>{const q=rec.split(GS),src=q[2].split(',').map(r=>{
+    if(r[0]==='L'){const fl=+r[1];return{w:r.slice(2),i:fl&1?1:0,m:fl&2?1:0}}
+    const k=+r;return k<toks.length?{w:toks[k],i:isI(k),m:0}:{w:S[k-toks.length].t,i:0,m:1}});
+    S.push({t:q[0],l:q[1],f:src.map(x=>x.w).join(' + '),src})});
+  const p={c:f[1],a:f[2]||(S.length?S[S.length-1].t:''),d:f[3]?f[3].split(',').map(Number):[],e:f[4],t:f[0],
+    r:f[5]?f[5].split(RS).map(x=>{const q=x.split(GS);return[q[0],q[1].split(FS)]}):[],i:I,
+    x:f[7]?f[7].split(RS).map(x=>{const q=x.split(GS),c=[q[0].split('+'),q[1].split(','),q[2]];if(q.length>3)c.push(q[3]);return c}):[]};
+  if(S.length)p.s=S;
+  return p;
+}
 async function encC(p){
-  const old=enc(p);
-  if(typeof CompressionStream==='undefined')return old;
-  try{const z='~'+b64u(await pipe(new TextEncoder().encode(JSON.stringify(pack(p))),CompressionStream));return z.length<old.length?z:old}catch(e){return old}
+  let best=enc(p);
+  if(typeof CompressionStream==='undefined')return best;
+  try{const z='~'+b64u(await pipe(new TextEncoder().encode(JSON.stringify(pack(p))),CompressionStream));if(z.length<best.length)best=z}catch(e){}
+  try{const cp=unpack(pack(p)),s3=ser3(cp),z='.'+b64u(await pipe(new TextEncoder().encode(s3),CompressionStream));
+    if(z.length<best.length&&JSON.stringify(de3(s3))===JSON.stringify(cp))best=z}catch(e){}
+  return best;
 }
 async function decC(t){
   t=String(t).replace(/\s+/g,'');
@@ -285,6 +323,7 @@ async function decC(t){
     const u=await pipe(unb64u(t.slice(1)),DecompressionStream);
     return unpack(JSON.parse(new TextDecoder().decode(u)));
   }
+  if(t[0]==='.')return de3(new TextDecoder().decode(await pipe(unb64u(t.slice(1)),DecompressionStream)));
   return dec(t);
 }
 
@@ -305,11 +344,13 @@ function ansDisp(q){
 const enumTxt=q=>q.e?String(q.e).replace(/,/g,', '):String(lc(q.a));
 const clean=s=>s.replace(/[.,;:!?"“”()]/g,'');
 const norm=s=>clean(s).toLowerCase().replace(/\s+/g,' ').trim();
-const TYPES={join:'Join',container:'Container',reversal:'Reversal',anagram:'Anagram',head:'First letters',tail:'Last letters',remove:'Remove',first:'Drop first',last:'Drop last',alternate:'Alternate letters',middle:'Middle',outer:'Outer',dropout:'Drop outer',double:'Double'};
+const TYPES={join:'Join',container:'Container',reversal:'Reversal',anagram:'Anagram',head:'First letters',tail:'Last letters',remove:'Remove',first:'Drop first',last:'Drop last',alternate:'Alternate letters',middle:'Middle',outer:'Outer',dropout:'Drop outer',double:'Double',half:'Half'};
 const tl=(t,n)=>t==='double'&&n>2?'Repeat '+n+' times':t==='dropout'&&n>1?'Drop '+n+' outer letters':String(t).startsWith('custom:')?cap(t.slice(7)):t==='first'&&n>1?'Drop first '+n+' letters':t==='last'&&n>1?'Drop last '+n+' letters':t==='head'?(n>1?'First '+n+' letters':'First letter'):t==='tail'?(n>1?'Last '+n+' letters':'Last letter'):TYPES[t];
 const normI=a=>a.map(x=>Array.isArray(x)?{w:[x[0]],t:x[1],n:1}:x);
-const SH={container:'con',reversal:'rev',join:'jn',first:'df',last:'dl',anagram:'ana',head:'fl',tail:'ll',outer:'out',middle:'mid',dropout:'do',double:'dbl',alternate:'alt',remove:'rem'};
-const EX={double:'Writes a piece twice in a row: BON doubled is BONBON. Add words with a number after a colon for more copies, like “tripled:3”.',dropout:'Takes the first and last letters off a piece, or off each selected piece. Add a number after a colon to take more from each end, like “skinned:2”.',container:'Puts one piece inside another. Select the indicator and the two pieces; every way of nesting them is offered.',reversal:'Reverses a piece. Select the indicator and one piece.',join:'Sticks two or more selected pieces together in the order they appear.',first:'Drops the first letter of a piece. Add a number after a colon to drop more, like “beheaded:1” or “cut by two:2”.',last:'Drops the last letter of a piece. Add a number after a colon to drop more, like “curtailed:1” or “cut by two:2”.',anagram:'Rearranges the letters of a piece; a few arrangements are offered.',head:'Keeps the first letter or letters of a piece. Add a number after a colon for more than one, like “a trio of:3”.',tail:'Keeps the last letter or letters of a piece, with a number after a colon like the first-letters type.',outer:'Keeps only the first and last letters of a piece, or the first and last of several selected pieces.',middle:'Keeps only the middle: drops the first and last letters of a piece, or the first and last of several pieces.',alternate:'Keeps every other letter, starting from the first or from the second; both are offered.',remove:'Takes one selected piece out of the other when it appears inside it.'};
+const SH={container:'con',reversal:'rev',join:'jn',first:'df',last:'dl',anagram:'ana',head:'fl',tail:'ll',outer:'out',middle:'mid',dropout:'do',double:'dbl',half:'hv',alternate:'alt',remove:'rem'};
+const EX={half:'Cuts a piece in half and offers the halves. For an odd number of letters, both ways of splitting are offered, with the extra letter in either half.',double:'Writes a piece twice in a row: BON doubled is BONBON. Add words with a number after a colon for more copies, like “tripled:3”.',dropout:'Takes the first and last letters off a piece, or off each selected piece. Add a number after a colon to take more from each end, like “skinned:2”.',container:'Puts one piece inside another. Select the indicator and the two pieces; every way of nesting them is offered.',reversal:'Reverses a piece. Select the indicator and one piece.',join:'Sticks two or more selected pieces together in the order they appear.',first:'Drops the first letter of a piece. Add a number after a colon to drop more, like “beheaded:1” or “cut by two:2”.',last:'Drops the last letter of a piece. Add a number after a colon to drop more, like “curtailed:1” or “cut by two:2”.',anagram:'Rearranges the letters of a piece; a few arrangements are offered.',head:'Keeps the first letter or letters of a piece. Add a number after a colon for more than one, like “a trio of:3”.',tail:'Keeps the last letter or letters of a piece, with a number after a colon like the first-letters type.',outer:'Keeps only the first and last letters of a piece, or the first and last of several selected pieces.',middle:'Keeps only the middle: drops the first and last letters of a piece, or the first and last of several pieces.',alternate:'Keeps every other letter, starting from the first or from the second; both are offered.',remove:'Takes one selected piece out of the other when it appears inside it.'};
+const BRIEF={join:'Joins the pieces side by side, in sentence order.',container:'Puts one piece inside another.',reversal:'Reverses the letters of a piece.',anagram:'Rearranges the letters of a piece.',head:'Keeps only the first letter(s) of a piece.',tail:'Keeps only the last letter(s) of a piece.',remove:'Takes one piece out of another.',first:'Drops the first letter(s) of a piece.',last:'Drops the last letter(s) of a piece.',alternate:'Keeps every other letter.',middle:'Keeps the middle: drops the first and last letters.',outer:'Keeps only the first and last letters.',dropout:'Drops the first and last letters.',double:'Writes a piece twice or more in a row.',half:'Cuts a piece in half.'};
+const indTip=p=>{const t=String(p.ind),n=p.n||1;if(t.startsWith('custom:'))return cap(t.slice(7))+': a custom indicator with its own rule.';let d=BRIEF[t]||'';if(n>1){if(t==='head'||t==='tail')d=d.replace('letter(s)',n+' letters');else if(t==='first'||t==='last')d=d.replace('letter(s)',n+' letters');else if(t==='double')d='Writes a piece '+n+' times in a row.';else if(t==='dropout')d='Drops the first '+n+' and last '+n+' letters.'}else d=d.replace('letter(s)','letter');return TYPES[t]?TYPES[t]+': '+d:d};
 const SHMAP={replacement:'replace',rep:'replace',replace:'replace'};
 Object.keys(TYPES).forEach(k=>{SHMAP[k]=k;SHMAP[SH[k]]=k;SHMAP[TYPES[k].toLowerCase()]=k});
 const shType=x=>x?(SHMAP[x]||''):'';
@@ -330,7 +371,7 @@ const fmt=ms=>{const s=Math.floor(ms/1000);return Math.floor(s/60)+':'+String(s%
 function load(p){
   p.r=(p.r||[]).map(x=>[x[0],Array.isArray(x[1])?x[1]:[x[1]]]);p.i=normI(p.i||[]);p.x=p.x||[];P=p;
   const toks=p.c.split(/\s+/).filter(Boolean);
-  pieces=toks.map((w,i)=>{const gi=p.i.findIndex(x=>x.w.includes(i)),gp=gi>=0?p.i[gi]:null;return{w:clean(w),pre:(w.match(/^[.,;:!?"“”()]+/)||[''])[0],post:(w.match(/[.,;:!?"“”()]+$/)||[''])[0],def:p.d.includes(i),made:false,ind:gp?gp.t:null,n:gp?gp.n||1:1,ig:gp?gi:null,gs:gp?gp.w.length:0}});
+  pieces=toks.map((w,i)=>{const gi=p.i.findIndex(x=>x.w.includes(i)),gp=gi>=0?p.i[gi]:null;return{pos:i,w:clean(w),pre:(w.match(/^[.,;:!?"“”()]+/)||[''])[0],post:(w.match(/[.,;:!?"“”()]+$/)||[''])[0],def:p.d.includes(i),made:false,ind:gp?gp.t:null,n:gp?gp.n||1:1,ig:gp?gi:null,gs:gp?gp.w.length:0}});
   curRec=[];$('fin').classList.add('hide');$('playarea').classList.remove('hide');$('flow').innerHTML='';level='hard';sel=[];hist=[];hints=0;done=false;defHint=false;indHint=false;lenHint=false;t0=Date.now();ana={};medalT.forEach(clearTimeout);medalT.length=0;$('medal').innerHTML='';$('medal').className='';
   $('ld').open=false;$('game').classList.remove('hide');$('ptitle').textContent=p.t||'Untitled puzzle';
   $('share').classList.add('hide');say('');
@@ -353,6 +394,7 @@ function operate(type,n,ops){
   else if(type==='middle'&&ops.length===1&&ops[0].length>2)r=[ops[0].slice(1,-1)];
   else if(type==='middle'&&ops.length>2)r=[ops.slice(1,-1).join('')];
   else if(type==='alternate'&&ops.length){const s=ops.join('');r=[[...s].filter((_,i)=>i%2===0).join(''),[...s].filter((_,i)=>i%2===1).join('')]}
+  else if(type==='half'&&ops.length===1&&ops[0].length>1){const w=ops[0],lo=Math.floor(w.length/2),hi=Math.ceil(w.length/2);r=[w.slice(0,lo),w.slice(0,hi),w.slice(w.length-lo),w.slice(w.length-hi)]}
   else if(type==='remove'&&ops.length===2){for(const [x,y] of [[ops[0],ops[1]],[ops[1],ops[0]]])if(x!==y&&x.includes(y))r.push(x.replace(y,''))}
   else if(type==='anagram'&&ops.length===1){
     const w=ops[0],s=x=>[...x].sort().join('');
@@ -400,10 +442,11 @@ function plan(){
       const t=shType(c[2]);
       if(t==='replace')return;
       if(c[2]){if(!out.inds.length)return;const iw=norm(out.inds[0].words);if(t?t!==out.type:iw!==c[2])return}
+      else if(!c[3]&&out.inds.length)return;
       if(c[3]){
         const tag='custom:'+norm(c[3]);
         if((P.i||[]).some(g=>g.t===tag)){if(!(out.inds.length&&out.inds[0].type===tag))return}
-        else if(!c[0].some(t=>!/^\*\d*$/.test(t)))return;
+        else if(!c[0].some(t=>!/^\*\d*$/.test(t))||out.inds.length)return;
       }
       const rr=comboRes(c,ws);
       if(c[3]){if(rr.length)(out.cl[c[3]]=out.cl[c[3]]||[]).push(...rr)}else rr.forEach(r=>cx.push(r));
@@ -413,26 +456,30 @@ function plan(){
   }
   return out;
 }
+/* Every piece keeps a fixed place in the sentence (pos): results take the place of their first non-indicator piece, and restored pieces return to their own places. */
+function byPos(){pieces.forEach((p,i)=>{if(p.pos==null)p.pos=i});pieces.sort((a,b)=>a.pos-b.pos)}
 function apply(res,alts,label,type){
   SFX.x(type||'rep');hist.push(JSON.stringify(pieces));
   const idx=[...sel].sort((a,b)=>a-b),from=idx.map(i=>pieces[i]);
   if(recording)curRec.push({f:from.map(p=>p.w).join(' + '),t:res,l:label||'',src:from.map(p=>({w:p.w,i:p.ind?1:0,m:p.made?1:0}))});
+  const anchor=from.find(p=>!p.ind)||from[0];
   pieces=pieces.filter((_,i)=>!idx.includes(i));
-  pieces.splice(idx[0],0,{w:res,def:false,made:true,ind:null,from,alts,label});
+  pieces.push({pos:anchor.pos,w:res,def:false,made:true,ind:null,from,alts,label});
+  byPos();
   sel=[];say('');render();tryWin();
 }
 function swap(i,x){SFX.x('rep');if(recording)curRec.push({f:pieces[i].w,t:x,l:pieces[i].label||'',src:[{w:pieces[i].w,i:0,m:1}]});hist.push(JSON.stringify(pieces));pieces[i]={...pieces[i],w:x};say('');render();tryWin()}
-function restore(i){SFX.x('rep');if(recording)curRec.push({f:pieces[i].w,t:pieces[i].from.map(q=>q.w).join(' '),l:'Original',src:[{w:pieces[i].w,i:0,m:1}]});hist.push(JSON.stringify(pieces));pieces.splice(i,1,...pieces[i].from);sel=[];say('');render()}
+function restore(i){SFX.x('rep');if(recording)curRec.push({f:pieces[i].w,t:pieces[i].from.map(q=>q.w).join(' '),l:'Original',src:[{w:pieces[i].w,i:0,m:1}]});hist.push(JSON.stringify(pieces));pieces.splice(i,1,...pieces[i].from);byPos();sel=[];say('');render()}
 function tog(i){const k=sel.indexOf(i);if(k>=0){sel.splice(k,1);SFX.uns()}else{sel.push(i);SFX.sel()}say('');render()}
 function render(){
   const learn=level!=='hard'||defHint,showInd=level==='easy'||indHint;
-  [['mEasy','easy'],['mMed','medium'],['mHard','hard']].forEach(([id,l])=>{const b=$(id),lk=!previewMode&&RK[l]>RK[level];b.classList.toggle('on',level===l);b.classList.toggle('lock',lk);b.disabled=lk});
+  [['mEasy','easy'],['mMed','medium'],['mHard','hard']].forEach(([id,l])=>{const b=$(id),lk=!previewMode&&RK[l]>RK[level];b.classList.toggle('on',level===l);b.classList.toggle('lock',lk);b.setAttribute('aria-disabled',lk?'true':'false')});$('dnote').classList.toggle('hide',previewMode);
   const c=$('clue');c.innerHTML='';const S=new Set(sel);let i=0;
   while(i<pieces.length){
     if(S.has(i)){
       const g=el('div','grp'),first=pieces[i];let last=first;
       if(first.pre)c.appendChild(el('span','pn b',first.pre));
-      while(i<pieces.length&&S.has(i)){const k=i,p=pieces[k];last=p;if(k>pieces.indexOf(first)&&p.pre)g.appendChild(el('span','pn',p.pre));const b=el('button','gw'+(p.ind&&showInd?' ind':'')+(p.made?' made':''),k===0&&!p.made?cap(p.w):p.w);b.onclick=()=>tog(k);b.disabled=done;g.appendChild(b);i++;if(i<pieces.length&&S.has(i)&&p.post)g.appendChild(el('span','pn',p.post))}
+      while(i<pieces.length&&S.has(i)){const k=i,p=pieces[k];last=p;if(k>pieces.indexOf(first)&&p.pre)g.appendChild(el('span','pn',p.pre));const b=el('button','gw'+(p.ind&&showInd?' ind':'')+(p.made?' made':''),k===0&&!p.made?cap(p.w):p.w);if(p.ind&&showInd)b.dataset.tip=indTip(p);b.onclick=()=>tog(k);b.disabled=done;g.appendChild(b);i++;if(i<pieces.length&&S.has(i)&&p.post)g.appendChild(el('span','pn',p.post))}
       c.appendChild(g);
       if(last.post)c.appendChild(el('span','pn a',last.post));
     }else{
@@ -528,6 +575,9 @@ $('load').onclick=async()=>{
 /* Builder */
 const KINDS={def:'Definition',fodder:'Fodder',container:'Container',reversal:'Reversal',join:'Join',first:'Drop first',last:'Drop last',anagram:'Anagram'};
 let bm={},gctr=0,curG=null,legacyR=[];
+const NUMT=['head','tail','first','last','dropout'],dismissed=new Set();let autoOn=true;
+const nOf=k=>k==='def'?1:k==='double'?2:NUMT.includes(k)?Math.max(1,+$('mn').value||1):1;
+const occ=(toks,i)=>{let n=0;for(let j=0;j<i;j++)if(norm(toks[j])===norm(toks[i]))n++;return n};
 function chips(){
   const toks=$('bc').value.split(/\s+/).filter(Boolean);
   Object.keys(bm).forEach(k=>{if(+k>=toks.length)delete bm[k]});
@@ -541,15 +591,15 @@ function chips(){
     b.onclick=()=>{
       const v=bm[i],k0=$('mk').value,k=k0==='custom'?'custom:'+(norm($('cn').value)||'custom'):k0;
       if(v&&v.g!=null){
-        if(v.g!==curG){curG=v.g;const cu=String(v.t).startsWith('custom:');$('mk').value=cu?'custom':v.t;if(cu)$('cn').value=v.t.slice(7);$('mn').value=v.n;$('nrow').classList.toggle('hide',!['head','tail','first','last','dropout'].includes(v.t));$('cnrow').classList.toggle('hide',!cu)}
-        else{delete bm[i];if(!Object.values(bm).some(x=>x&&x.g===curG))curG=null}
+        if(v.g!==curG){curG=v.g;const cu=String(v.t).startsWith('custom:');$('mk').value=cu?'custom':v.t;if(cu)$('cn').value=v.t.slice(7);$('mn').value=v.n;$('nrow').classList.toggle('hide',!NUMT.includes(v.t));$('cnrow').classList.toggle('hide',!cu);Object.values(bm).forEach(x=>{if(x&&x.g===curG)delete x.a})}
+        else{dismissed.add(norm(toks[i])+'#'+occ(toks,i));delete bm[i];if(!Object.values(bm).some(x=>x&&x.g===curG))curG=null}
         chips();return;
       }
       if(k==='fodder'){if(v===k)delete bm[i];else bm[i]=k}
       else{
-        const nn=k==='def'?1:k==='double'?2:Math.max(1,+$('mn').value||1),og=curG!=null?Object.values(bm).find(x=>x&&x.g===curG):null;
-        if(og&&og.t===k&&og.n===nn)bm[i]={t:k,n:nn,g:curG};
-        else{curG=++gctr;bm[i]={t:k,n:nn,g:curG}}
+        const og=curG!=null?Object.values(bm).find(x=>x&&x.g===curG):null;
+        if(og)bm[i]={t:og.t,n:og.n,g:curG};
+        else{curG=++gctr;bm[i]={t:k,n:nOf(k0),g:curG}}
       }
       chips();
     };c.appendChild(b);
@@ -558,7 +608,17 @@ function chips(){
   rows();
   schedulePreview();
 }
-$('bc').oninput=chips;
+function autoMark(){
+  const toks=$('bc').value.split(/\s+/).filter(Boolean),E=lexEntries();let n=0;
+  Object.keys(bm).forEach(k=>{const v=bm[k];if(v&&v.a&&v.g!==curG)delete bm[k]});
+  E.forEach(e=>{for(let i=0;i+e.ph.length<=toks.length;i++){
+    if(e.ph.every((w,k)=>!bm[i+k]&&norm(toks[i+k])===w&&!dismissed.has(w+'#'+occ(toks,i+k)))){const g=++gctr;e.ph.forEach((_,k)=>{bm[i+k]={t:e.t,n:e.n,g,a:true}});n++}}});
+  return n;
+}
+$('bc').oninput=()=>{
+  if(autoOn){const n=autoMark();if(n)$('bmsg').textContent='Marked '+n+' indicator'+(n===1?'':'s')+'. Tap one to edit or remove it.'}
+  chips();
+};
 function build(){
   const c=$('bc').value.trim(),a=norm($('ba').value).replace(/[\s\-–—]/g,''),e=enumOf($('ba').value);
   if(!c||!a){$('bmsg').textContent='Add a clue and an answer first.';return null}
@@ -633,42 +693,51 @@ const DEF={
   double:['doubled','double','twice','twofold','repeated','repeatedly','duplicated','again','tripled:3','thrice:3'],
   middle:['heart','core','centre','center','middle','innards','kernel'],
   alternate:['evenly','regularly','alternately','alternate','intermittently','periodically'],
-  remove:['without','losing','dropping','missing','lacking','shedding','removing','ejecting']
+  remove:['without','losing','dropping','missing','lacking','shedding','removing','ejecting'],
+  half:['halved','half','halves','halving','bisected','split','divided','cut in half','in half','sliced in two','semi']
 };
 let custom={};try{custom=JSON.parse(localStorage.getItem('cw-ind')||'{}')||{}}catch(e){custom={}}
-function saveC(){try{localStorage.setItem('cw-ind',JSON.stringify(custom))}catch(e){}}
+let LEX=DEF,lexSrc='built-in';
 function lexEntries(){
   const out=[],add=(t,s)=>{const m=s.trim().toLowerCase().match(/^(.*?)(?::(\d+))?$/),ph=norm(m[1]);if(ph)out.push({t,ph:ph.split(' '),n:+m[2]||1})};
-  for(const t in custom)(custom[t]||[]).forEach(s=>add(t,s));
-  for(const t in DEF)DEF[t].forEach(s=>add(t,s));
+  for(const t in custom)if(TYPES[t])(custom[t]||[]).forEach(s=>add(t,s));
+  for(const t in LEX)if(TYPES[t])LEX[t].forEach(s=>add(t,s));
   return out.sort((a,b)=>b.ph.length-a.ph.length);
 }
 function drawLex(){
   const box=$('indList');box.innerHTML='';
+  const st=el('div','sub',lexSrc==='file'?'Word lists loaded from indicators.json.':'indicators.json was not found, so the built-in lists are being used.');st.style.margin='6px 2px';box.appendChild(st);
   const rc=el('div','card lex'),rh=el('h3','','Replacement');rh.appendChild(el('span','shl',' – rep'));rc.appendChild(rh);
   rc.appendChild(el('div','ex','Swaps a piece, or a whole phrase, for another word. Use it in Custom, e.g. “rep: fishing tool = rod, reel”, and the results appear alongside the other replacements. It has no built-in words and no indicator list.'));
   box.appendChild(rc);
   Object.keys(TYPES).forEach(t=>{
     const c=el('div','card lex'),h=el('h3','',TYPES[t]);h.appendChild(el('span','shl',' – '+SH[t]));c.appendChild(h);c.appendChild(el('div','ex',EX[t]));
-    c.appendChild(el('div','sub','Built in: '+DEF[t].join(', ')));
-    c.appendChild(el('label','','Your words, comma separated'));
-    const ta=el('textarea');ta.value=(custom[t]||[]).join(', ');
-    ta.oninput=()=>{custom[t]=ta.value.split(/[,\n]/).map(s=>s.trim().toLowerCase()).filter(Boolean);saveC()};
-    c.appendChild(ta);box.appendChild(c);
+    c.appendChild(el('div','sub',(LEX[t]||[]).join(', ')||'No words yet.'));
+    box.appendChild(c);
   });
+  const old=Object.keys(custom).filter(t=>TYPES[t]&&(custom[t]||[]).length);
+  if(old.length){
+    const c=el('div','card lex');c.appendChild(el('h3','','Saved on this device'));
+    c.appendChild(el('div','ex','These words were typed here before the lists moved to indicators.json. They still work on this device. To keep them for good, copy the text below into indicators.json.'));
+    const ta=el('textarea');ta.readOnly=true;const o={};old.forEach(t=>{o[t]=custom[t]});ta.value=JSON.stringify(o,null,1);ta.style.minHeight='140px';c.appendChild(ta);box.appendChild(c);
+  }
 }
-drawLex();
+async function initLex(){
+  try{const r=await fetch('indicators.json?v='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const j=await r.json(),L={};
+    Object.keys(TYPES).forEach(t=>{L[t]=Array.isArray(j[t])?j[t].map(String):(DEF[t]||[])});LEX=L;lexSrc='file'}
+  catch(e){LEX=DEF;lexSrc='built-in'}
+  drawLex();
+}
+drawLex();initLex();
 $('auto').onclick=()=>{
-  const toks=$('bc').value.split(/\s+/).filter(Boolean),E=lexEntries();let n=0;
-  curG=null;E.forEach(e=>{for(let i=0;i+e.ph.length<=toks.length;i++){
-    if(e.ph.every((w,k)=>!bm[i+k]&&norm(toks[i+k])===w)){const g=++gctr;e.ph.forEach((_,k)=>{bm[i+k]={t:e.t,n:e.n,g}});n++}}});
-  chips();$('bmsg').textContent=n?'Marked '+n+' indicator'+(n===1?'':'s')+'. Check they’re right and tap any to unmark.':'No known indicators found. Add yours in the Indicators tab.';
+  const n=autoMark();
+  chips();$('bmsg').textContent=n?'Marked '+n+' indicator'+(n===1?'':'s')+'. Check they’re right and tap any to unmark.':'No known indicators found. Add words to indicators.json.';
 };
 $('edit').onclick=async()=>{
   try{
     const p=await decC($('ecode').value);if(!p.c||!p.a||!Array.isArray(p.d))throw 0;
     $('bt').value=p.t||'';$('bc').value=p.c;$('ba').value=ansDisp(p);
-    curG=null;bm={};Object.keys(syn).forEach(k=>delete syn[k]);
+    curG=null;bm={};autoOn=false;dismissed.clear();Object.keys(syn).forEach(k=>delete syn[k]);
     {let pg=null,pi=-9;p.d.slice().sort((a,b)=>a-b).forEach(i=>{if(i!==pi+1||pg==null)pg=++gctr;bm[i]={t:'def',n:1,g:pg};pi=i})}normI(p.i||[]).forEach(gp=>{const g=++gctr;gp.w.forEach(i=>{bm[i]={t:gp.t,n:gp.n||1,g}})});
     const toks=p.c.split(/\s+/).filter(Boolean);legacyR=[];
     (p.r||[]).forEach(x=>{
@@ -775,11 +844,16 @@ $('hclr').onclick=()=>{
   saveHH([]);armed=false;b.textContent='Clear history';drawHist();
 };
 function customCombos(){return $('bcx').value.split('\n').map(l=>l.split('=')).filter(x=>x.length===2&&x[0].trim()&&x[1].trim()).map(x=>{const sp=splitInd(x[0]),lm=sp[0].match(/^\s*custom\s*\(([^)]*)\)\s*$/i),ind=lm?'':norm(sp[0]),pc=sp[1];const r=[pc.split('+').map(t=>norm(t)).filter(Boolean),x[1].split(/[|,]/).map(t=>t.trim()).filter(Boolean),ind];if(lm&&lm[1].trim())r.push(lm[1].trim());return r}).filter(x=>x[0].length&&x[1].length)}
-$('mk').onchange=()=>{curG=null;$('cnrow').classList.toggle('hide',$('mk').value!=='custom');$('nrow').classList.toggle('hide',!['head','tail','first','last','dropout'].includes($('mk').value));chips()};
+$('mk').onchange=()=>{
+  const k0=$('mk').value;$('cnrow').classList.toggle('hide',k0!=='custom');$('nrow').classList.toggle('hide',!NUMT.includes(k0));
+  if(curG!=null&&k0!=='fodder'){const t=k0==='custom'?'custom:'+(norm($('cn').value)||'custom'):k0;Object.values(bm).forEach(v=>{if(v&&v.g===curG){v.t=t;v.n=nOf(k0);delete v.a}})}
+  chips();
+};
+$('mn').oninput=()=>{if(curG==null)return;let hit=false;Object.values(bm).forEach(v=>{if(v&&v.g===curG&&NUMT.includes(v.t)){v.n=Math.max(1,+$('mn').value||1);delete v.a;hit=true}});if(hit)chips()};
 $('cn').oninput=()=>{
   if(curG==null)return;
   const nt='custom:'+(norm($('cn').value)||'custom');let hit=false;
-  Object.keys(bm).forEach(k=>{const v=bm[k];if(v&&v.g===curG&&String(v.t).startsWith('custom:')){v.t=nt;hit=true}});
+  Object.keys(bm).forEach(k=>{const v=bm[k];if(v&&v.g===curG&&String(v.t).startsWith('custom:')){v.t=nt;delete v.a;hit=true}});
   if(hit)chips();
 };
 $('sdone').onclick=()=>{curG=null;chips()};
@@ -796,7 +870,7 @@ function takeSnap(){
 function putSnap(o){
   medalT.forEach(clearTimeout);medalT.length=0;clearInterval(tick);
   if(!o){P=null;$('game').classList.add('hide');$('ld').open=true;return}
-  P=o.P;pieces=JSON.parse(o.pieces);sel=o.sel;hist=o.hist;hints=o.hints;t0=Date.now()-o.elapsed;done=o.done;level=o.level;defHint=o.defHint;indHint=o.indHint;lenHint=o.lenHint;ana=o.ana;
+  P=o.P;pieces=JSON.parse(o.pieces);pieces.forEach((p,i)=>{if(p.pos==null)p.pos=i});sel=o.sel;hist=o.hist;hints=o.hints;t0=Date.now()-o.elapsed;done=o.done;level=o.level;defHint=o.defHint;indHint=o.indHint;lenHint=o.lenHint;ana=o.ana;
   $('game').classList.remove('hide');$('ptitle').textContent=o.title;$('msg').innerHTML=o.msg;
   $('fin').innerHTML=o.fin;$('fin').classList.toggle('hide',o.finHide);$('playarea').classList.toggle('hide',o.playHide);$('fin').classList.toggle('gave',o.gave);
   $('share').value=o.share;$('share').classList.toggle('hide',o.shareHide);$('time').textContent=o.time;
@@ -907,7 +981,7 @@ $('bclear').onclick=()=>{
   if(!bcArmed){bcArmed=true;b.textContent='Tap again to clear all';setTimeout(()=>{bcArmed=false;b.textContent='Clear'},3000);return}
   bcArmed=false;b.textContent='Clear';
   recording=false;curRec=[];recSteps=[];
-  bm={};curG=null;gctr=0;Object.keys(syn).forEach(k=>delete syn[k]);
+  bm={};curG=null;gctr=0;autoOn=true;dismissed.clear();Object.keys(syn).forEach(k=>delete syn[k]);
   legacyR=[];['bt','bc','ba','bcx','ecode','out','cn'].forEach(id=>{$(id).value=''});$('cnrow').classList.add('hide');
   $('mk').value='def';$('mn').value=1;$('nrow').classList.add('hide');
   $('advx').open=true;
@@ -935,6 +1009,7 @@ const LESSONS=[
 {n:'Outer letters',h:'“Outskirts of” keeps only the edges of a word. This indicator is two words, so tap both: MILE keeps its M and E.',p:{c:'Self outskirts of mile',d:[0],a:'me',i:[{w:[1,2],t:'outer'}]}},
 {n:'Drop outer letters',h:'“Trimmed” takes off the first and last letters: STUBS loses its S at each end and leaves TUB. Add a number in the builder to take off more from each end.',p:{c:'Vessel trimmed stubs',d:[0],a:'tub',i:[{w:[1],t:'dropout'}]}},
 {n:'Double',h:'“Doubled” says to write the piece twice in a row: BON becomes BONBON.',p:{c:'Sweet bon doubled',d:[0],a:'bonbon',i:[{w:[2],t:'double'}]}},
+{n:'Half',h:'“Halved” says to cut the word in two: CARPET gives CAR and PET. Both halves are offered, so choose the one that fits.',p:{c:'Companion halved carpet',d:[0],a:'pet',i:[{w:[1],t:'half'}]}},
 {n:'Custom indicator',h:'Some steps have no built-in type, so the author names their own and writes a rule for it. Here “swapped” has a rule that puts the second piece before the first: PET and CAR become CARPET.',p:{c:'Floor covering swapped pet car',d:[0,1],a:'carpet',i:[{w:[2],t:'custom:swapped'}],x:[[['*1','*2'],['*2*1'],'','swapped']]}},
 {n:'Two-word replacement',h:'A phrase can be swapped as a whole. Tap both words of “wrestling villain” together and choose HEEL. In Build you write this in Custom as “rep: wrestling villain = heel”.',p:{c:'Cad wrestling villain',d:[0],a:'heel',x:[[['wrestling villain'],['heel','face','pro'],'rep']]}},
 {n:'Double transform',h:'Replacements can chain. “Large body of water” becomes SEA, and then SEA becomes C, as the letter sounds. Tap the four words for the first step, then tap the new piece for the second.',p:{c:'Letter large body of water',d:[0],a:'c',x:[[['large body of water'],['sea','ocean'],'rep'],[['sea'],['c','see'],'rep']]}}
@@ -960,7 +1035,7 @@ function drawTut(){
     const it=L.p.i&&L.p.i[0];
     if(it){
       const used=L.p.c.split(/\s+/).filter((_,j)=>it.w.includes(j)).join(' ').toLowerCase();
-      const ex=(DEF[it.t]||[]).filter(x=>x.indexOf(':')<0&&x!==used).slice(0,4);
+      const ex=(LEX[it.t]||[]).filter(x=>x.indexOf(':')<0&&x!==used).slice(0,4);
       if(ex.length)r.appendChild(el('span','tutex','Other indicators: '+ex.join(', ')))
     }
     d.appendChild(r);
@@ -1033,6 +1108,12 @@ function noise(at,dur,vol,o){
     node.connect(g);g.connect(a.destination);s.start(t);s.stop(t+dur+0.02);
   }catch(e){}
 }
+const tipEl=document.createElement('div');tipEl.id='tip';document.body.appendChild(tipEl);
+document.addEventListener('mouseover',e=>{const t=e.target.closest&&e.target.closest('[data-tip]');if(!t){tipEl.style.display='none';return}
+  tipEl.textContent=t.dataset.tip;tipEl.style.display='block';const r=t.getBoundingClientRect(),w=tipEl.offsetWidth;
+  tipEl.style.left=Math.min(Math.max(8,r.left+r.width/2-w/2),innerWidth-w-8)+'px';let y=r.top-tipEl.offsetHeight-8;if(y<8)y=r.bottom+8;tipEl.style.top=y+'px'});
+document.addEventListener('scroll',()=>{tipEl.style.display='none'},true);
+document.addEventListener('click',()=>{tipEl.style.display='none'},true);
 /* Transform sounds are soft and neutral: they never hint whether a step is right. */
 const pop=()=>{const r=Math.random,f=[523,587,659,784,880][Math.floor(r()*5)]*(1+(r()-.5)*.02),d=.2+r()*.05;tone(f,0,d,.05,'sine',0,.004);tone(f*2,0,d*.7,.016,'sine',0,.004);tone(f*1.5,.03,d*.7,.01,'sine',0,.004)};
 const XF={};
