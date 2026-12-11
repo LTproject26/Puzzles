@@ -26,9 +26,18 @@ main{max-width:560px;margin:0 auto;padding:14px 14px 48px}
 .pill.on{background:var(--blue);color:#fff}
 .pill.sm{padding:6px 14px;font-size:.9rem}
 .tabs{display:flex;flex-wrap:wrap;gap:8px}
-.ptitle{text-align:center;margin:16px 0 6px;font-size:1.05rem}
+.ptitle{text-align:center;margin:18px 0 4px;font:700 1.7rem/1.2 var(--serif)}
 .dnote{text-align:center;font-style:italic;font-size:.85rem;color:var(--mut);margin:8px 0 0}
 .tut .dnote{display:none}
+#onote{margin:14px 0 0}
+#setm{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.55);display:flex;align-items:flex-start;justify-content:center;padding:6vh 14px;overflow:auto}
+#setm.hide{display:none!important}
+.mbox{position:relative;background:var(--chip);color:var(--fg);border:1px solid var(--line);border-radius:14px;padding:18px 16px 14px;max-width:520px;width:100%;box-shadow:0 10px 40px rgba(0,0,0,.4)}
+.mbox h3{margin:0 0 4px}
+#setx{position:absolute;top:10px;right:10px;width:34px;height:34px;padding:0;display:flex;align-items:center;justify-content:center}
+.setrow{padding:9px 0;border-top:1px solid var(--line)}
+.setd{font-style:italic;color:var(--mut);font-size:.92rem;margin-top:2px}
+.sete{font-size:.85rem;margin-top:2px}
 #tip{position:fixed;display:none;z-index:99;max-width:230px;padding:7px 10px;border-radius:8px;background:var(--fg);color:var(--bg);font:500 .85rem/1.3 var(--serif);text-align:left;pointer-events:none;box-shadow:0 2px 10px rgba(0,0,0,.3)}
 .modes{display:flex;justify-content:center;align-items:center;gap:8px;color:var(--mut)}
 .clue{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px;margin:26px 0 10px;font:700 1.5rem var(--serif)}
@@ -40,11 +49,18 @@ main{max-width:560px;margin:0 auto;padding:14px 14px 48px}
 .pn{font:inherit;color:var(--fg)}
 .pn.a{margin-left:-6px}
 .pn.b{margin-right:-6px}
-.grp .pn{color:var(--ink);margin:0 -4px;align-self:center}
+
 .sug{font:inherit;font-size:.85em;font-style:italic;text-decoration:underline;background:none;border:0;color:var(--mut);cursor:pointer;margin-left:10px;padding:0}
 .sugmsg{font-size:.85em;font-style:italic;color:var(--mut);margin-left:8px}
-.grp{display:flex;background:var(--yel);color:var(--ink);clip-path:polygon(7% 0,100% 0,93% 100%,0 100%);padding:0 14px}
-.gw{font:inherit;color:inherit;background:none;border:0;padding:12px 10px;cursor:pointer}
+/* selected words are ordinary flow items with the same box as unselected ones, so the lines never reflow; the yellow shape is drawn outside the box and joined to neighbours on the same line */
+.sel{position:relative;isolation:isolate;align-self:stretch}
+.sel::before{content:'';position:absolute;top:-6px;bottom:-6px;left:-11px;right:-11px;background:var(--yel);z-index:-1;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%)}
+.sel.jl::before{left:-9px;clip-path:polygon(0 0,100% 0,calc(100% - 8px) 100%,0 100%)}
+.sel.jr::before{right:-9px;clip-path:polygon(8px 0,100% 0,100% 100%,0 100%)}
+.sel.jl.jr::before{clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}
+.pn.sel{color:var(--ink);align-self:stretch;display:flex;align-items:center}
+.pn.sel::before{top:-3px;bottom:-3px;left:-6px;right:-6px;clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}
+.gw{font:inherit;color:var(--ink);background:none;border:3px solid transparent;padding:4px 12px;cursor:pointer}
 .gw.ind{box-shadow:inset 0 -10px 0 var(--org)}
 .sec{text-align:center;margin:22px 0 10px}
 .lab{display:inline-block;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);font-size:1.1rem;padding-bottom:6px;margin-bottom:16px;background:linear-gradient(90deg,var(--mut) 55%,transparent 55%) left bottom/10px 4px repeat-x}
@@ -56,13 +72,26 @@ main{max-width:560px;margin:0 auto;padding:14px 14px 48px}
 .indw{font:italic 700 1.4rem var(--serif);border-bottom:4px solid var(--org)}
 .h2{font-weight:700;font-size:1.45rem;text-align:center;margin:26px 0 14px}
 .sol{display:block;margin:0 auto;min-width:96px;text-align:center;border:4px solid var(--blue);background:var(--chip);border-radius:999px;padding:6px 26px;font:700 1.3rem var(--sans);text-transform:uppercase}
-.acts{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin:30px 0 8px}
+.acts{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin:22px 0 8px}
 .big{border:0;border-radius:999px;padding:12px 20px;font:700 1.05rem var(--sans);cursor:pointer;color:#fff;background:#4d6486;box-shadow:0 5px 0 rgba(0,0,0,.35)}
 .big:disabled{opacity:.4;box-shadow:none;cursor:default}
 #giveup{background:#7a5461}
-.links{display:flex;justify-content:center;gap:18px}
+.links{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:26px 0 0}
 .lnk{background:none;border:0;color:var(--mut);text-decoration:underline;cursor:pointer;font:inherit}
 .lnk:disabled{opacity:.4;cursor:default}
+.links .pill:disabled{opacity:.4;box-shadow:none;cursor:default}
+#daily{text-align:center;margin:18px 0 6px}
+#daily .sub{margin:10px 0 0}
+#arch{text-align:center;margin:18px 0 6px}
+#arch>summary{display:inline-block;list-style:none;cursor:pointer}
+#arch>summary::-webkit-details-marker{display:none}
+#arch #alist{text-align:left;overflow:hidden}
+#arch[open] #alist{animation:unfold .4s ease-out}
+@media(prefers-reduced-motion:reduce){#arch[open] #alist{animation:none}}
+@keyframes unfold{from{max-height:0;opacity:0;transform:scaleY(.6);transform-origin:top}to{max-height:3000px;opacity:1;transform:scaleY(1);transform-origin:top}}
+/* once a puzzle is loaded, Load a puzzle and the archive move below it */
+#vP:has(#game:not(.hide)){display:flex;flex-direction:column}
+#vP:has(#game:not(.hide)) #ld,#vP:has(#game:not(.hide)) #arch,#vP:has(#game:not(.hide)) #daily{order:3}
 .msg{min-height:1.5em;text-align:center;color:var(--mut);margin:10px 0}
 .win{color:#6cc27c;font-weight:700}
 .card{background:var(--chip);border:1px solid var(--line);border-radius:14px;padding:14px;margin:14px 0}
@@ -77,6 +106,17 @@ textarea{min-height:70px;resize:vertical}
 .bchip.isind{box-shadow:inset 0 -6px 0 var(--org)}
 .sub{color:var(--mut);font-size:.9rem}
 .bchip.isfod{border-color:var(--blue)}
+.pepbar{display:inline-flex;align-items:center;gap:10px;padding:6px 14px;cursor:default}
+.peplab{font:700 .9rem var(--sans)}
+#pepbtns{display:inline-flex;gap:2px}
+.pepb{background:none;border:0;padding:2px;cursor:pointer;line-height:0}
+.pepb svg{width:26px;height:26px;display:block}
+.pepb.lit svg,.pepshow .lit svg{filter:drop-shadow(0 0 3px var(--glow,transparent))}
+.pepshow{display:flex;justify-content:center;gap:2px;margin:-2px 0 4px}
+.pepshow svg{width:20px;height:20px}
+.bgrp{display:inline-flex;align-items:center;background:var(--bg);border:3px solid var(--yel);border-radius:10px}
+.bchip.in{border:0!important;background:none;box-shadow:none!important;border-radius:0;padding:4px 8px}
+.bchip.in:first-child{padding-left:10px}.bchip.in:last-child{padding-right:10px}
 .synrow{margin:10px 0}
 .synlab{font:700 1rem var(--serif);margin-bottom:4px}
 details.adv{margin-top:12px}
@@ -111,7 +151,7 @@ main.shake{animation:shake var(--d,.55s) ease-in-out}
 .fl-arr{color:var(--mut)}
 .fl-res{justify-self:start;background:#6cc27c;color:#fff;border-radius:12px;padding:6px 14px;font:700 1rem var(--sans);letter-spacing:.04em}
 .fl-res.fin{background:var(--blue);border-radius:999px;padding:8px 22px}
-.tut .modes,.tut .acts,.tut #ptitle,.tut #reset{display:none}
+.tut .modes,.tut .acts,.tut #ptitle,.tut #reset,.tut #pepshow{display:none}
 .tutc summary{cursor:pointer;font-weight:700}
 .tutc .ex{font-style:italic;color:var(--mut);margin:8px 0}
 .tutrow{align-items:center;flex-wrap:wrap;gap:8px 12px}
@@ -151,11 +191,11 @@ main.shake{animation:shake var(--d,.55s) ease-in-out}
 <main>
 <div class="top">
   <div class="logo"><span class="lg1">Clue</span><span class="lg2">workshop</span></div>
-  <div class="tabs"><button id="tP" class="pill on">Play</button><button id="tB" class="pill">Build</button><button id="tT" class="pill">Tutorial</button><button id="tI" class="pill">Indicators</button><button id="tH" class="pill">History</button><button id="snd" class="pill sm" title="Sound on or off" aria-label="Sound">🔊</button></div>
+  <div class="tabs"><button id="tP" class="pill on">Play</button><button id="tB" class="pill">Build</button><button id="tT" class="pill">Tutorial</button><button id="tI" class="pill">Indicators</button><button id="tH" class="pill">History</button><button id="cog" class="pill sm" title="Settings" aria-label="Settings">⚙️</button></div>
 </div>
 
 <section id="vP">
-  <div class="card hide" id="daily"><div class="row" style="justify-content:space-between;align-items:center;margin:0"><div><b>Today’s puzzle</b><div class="sub" id="dsub" style="margin:2px 0 0"></div></div><button class="pill" id="dplay">Play</button></div></div>
+  <div class="hide" id="daily"><button class="pill" id="dplay">Today’s puzzle</button><div class="sub" id="dsub"></div></div>
   <details class="card" id="ld" open>
     <summary>Load a puzzle</summary>
     <label for="code">Paste a puzzle code from a friend</label>
@@ -163,10 +203,10 @@ main.shake{animation:shake var(--d,.55s) ease-in-out}
     <div class="row"><button class="pill" id="load">Load puzzle</button><button class="pill" id="lpaste">Paste</button><button class="pill" id="lclear">Clear</button></div>
     <div class="msg" id="loadMsg"></div>
   </details>
-  <details class="card hide" id="arch"><summary>Puzzle archive</summary><div id="alist"></div><div class="row"><button class="pill sm hide" id="amore">Show more</button></div></details>
+  <details class="hide" id="arch"><summary class="pill">Puzzle archive</summary><div id="alist"></div><div class="row" style="justify-content:center"><button class="pill sm hide" id="amore">Show more</button></div></details>
   <div id="gameslot"></div>
     <div id="game" class="hide">
-    <div class="ptitle" id="ptitle"></div>
+    <div class="ptitle" id="ptitle"></div><div class="pepshow hide" id="pepshow"></div>
     <div id="playarea">
     <div class="modes"><button id="mEasy" class="pill sm" data-tip="Definition marked, indicator words underlined when selected, and the solution length shown.">Easy</button><button id="mMed" class="pill sm" data-tip="Definition marked.">Medium</button><button id="mHard" class="pill sm on" data-tip="No help.">Hard</button><span id="time">0:00</span></div>
     <div class="dnote" id="dnote">When you lower the difficulty you cannot go back up unless you reset the puzzle.</div>
@@ -174,8 +214,9 @@ main.shake{animation:shake var(--d,.55s) ease-in-out}
     <div id="opts"></div>
     <div class="h2">Solution</div>
     <div class="sol" id="sol"></div>
+    <div class="links"><button class="pill sm" id="clr">clear selection</button><button class="pill sm" id="undo">undo</button><button class="pill sm" id="reset">reset</button></div>
+    <div class="dnote" id="onote">The order of the words matters, and an indicator usually acts on the fodder words around it.</div>
     <div class="acts"><button class="big" id="giveup">give up</button><button class="big" id="lower">lower difficulty</button></div>
-    <div class="links"><button class="lnk" id="clr">clear selection</button><button class="lnk" id="undo">undo</button><button class="lnk" id="reset">reset</button></div>
     <div class="msg" id="msg"></div>
     </div>
     <div id="fin" class="hide">
@@ -223,8 +264,10 @@ main.shake{animation:shake var(--d,.55s) ease-in-out}
     <label>Preview: what players will see, a bit smaller</label>
     <div id="pvbox" class="pvbox"></div>
     <div class="msg tight" id="pvmsg"></div>
-    <div class="row tight"><button class="pill" id="recbtn">Record solution</button><button class="pill sm hide" id="recclr">Clear solution</button><button class="pill" id="make">Make share code</button></div>
+    <div class="row tight"><button class="pill" id="recbtn">Record solution</button><button class="pill sm hide" id="recclr">Clear solution</button></div>
     <div class="msg tight" id="recmsg"></div>
+    <div class="row tight"><div class="pill pepbar" id="pepbar"><span class="peplab">Difficulty</span><span id="pepbtns"></span></div></div>
+    <div class="row tight"><button class="pill" id="make">Make share code</button></div>
     <div class="msg" id="bmsg"></div>
     <textarea id="out" class="hide" readonly></textarea>
     <button class="pill hide" id="copy">Copy code</button>
@@ -256,6 +299,7 @@ main.shake{animation:shake var(--d,.55s) ease-in-out}
   <div id="indList"></div>
 </section>
 </main>
+<div id="setm" class="hide" role="dialog" aria-modal="true" aria-label="Settings"><div class="mbox"><button id="setx" class="pill sm" aria-label="Close">✕</button><h3>Settings</h3><div class="setrow" style="border:0;padding-top:4px"><button id="snd" class="pill sm" title="Sound on or off" aria-label="Sound">🔊 Sound on</button></div><b style="display:block;margin-top:6px">Indicators</b><p class="sub" style="margin:2px 0 6px">What they do.</p><div id="setlist"></div></div></div>
 <script>
 const $=id=>document.getElementById(id);
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
@@ -267,7 +311,7 @@ const b64u=u=>{let t='';u.forEach(b=>t+=String.fromCharCode(b));return btoa(t).r
 const unb64u=t=>{t=t.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';return Uint8Array.from(atob(t),c=>c.charCodeAt(0))};
 async function pipe(u8,S){const st=new S('deflate-raw'),w=st.writable.getWriter();w.write(u8);w.close();return new Uint8Array(await new Response(st.readable).arrayBuffer())}
 function pack(p){
-  const o={c:p.c,a:p.a,d:p.d};if(p.t)o.t=p.t;if(p.e)o.e=p.e;if(p.r&&p.r.length)o.r=p.r;
+  const o={c:p.c,a:p.a,d:p.d};if(p.t)o.t=p.t;if(p.e)o.e=p.e;if(p.h)o.h=p.h;if(p.r&&p.r.length)o.r=p.r;
   const I=normI(p.i||[]);if(I.length)o.i=I.map(g=>[g.w,g.t,g.n||1]);
   if(p.x&&p.x.length)o.x=p.x;
   if(p.s&&p.s.length)o.s=p.s.map(st=>{const src=st.src||String(st.f).split(' + ').map(w=>({w,i:0,m:0}));return[st.t,st.l||'',src.map(q=>[q.w,(q.i?1:0)+(q.m?2:0)])]});
@@ -275,6 +319,7 @@ function pack(p){
 }
 function unpack(o){
   const p={c:o.c,a:o.a,d:o.d,e:o.e||'',t:o.t||'',r:o.r||[],i:(o.i||[]).map(g=>({w:g[0],t:g[1],n:g[2]})),x:o.x||[]};
+  if(o.h)p.h=o.h;
   if(o.s)p.s=o.s.map(e=>({t:e[0],l:e[1],f:e[2].map(q=>q[0]).join(' + '),src:e[2].map(q=>({w:q[0],i:q[1]&1?1:0,m:q[1]&2?1:0}))}));
   return p;
 }
@@ -309,10 +354,10 @@ function ser3(p){
     (p.r||[]).map(x=>x[0]+GS+x[1].join(FS)).join(RS),
     I.map(g=>g.w.join(',')+GS+g.t+GS+g.n).join(RS),
     (p.x||[]).map(c=>c[0].join('+')+GS+c[1].join(',')+GS+c[2]+(c.length>3?GS+c[3]:'')).join(RS),
-    S.map((st,j)=>{const R=refs(st,j);return st.t+GS+(st.l===lab3(R,I,toks.length)?'':st.l)+GS+R.join(',')}).join(RS)].join(US);
+    S.map((st,j)=>{const R=refs(st,j);return st.t+GS+(st.l===lab3(R,I,toks.length)?'':st.l)+GS+R.join(',')}).join(RS)].concat(p.h?[String(p.h)]:[]).join(US);
 }
 function de3(str){
-  const f=str.split(US);if(f.length!==9)throw 0;
+  const f=str.split(US);if(f.length!==9&&f.length!==10)throw 0;
   const toks=f[1].split(/\s+/).filter(Boolean).map(clean),I=f[6]?f[6].split(RS).map(x=>{const q=x.split(GS);return{w:q[0].split(',').map(Number),t:q[1],n:+q[2]}}):[];
   const isI=k=>I.some(g=>g.w.includes(k))?1:0,S=[];
   if(f[8])f[8].split(RS).forEach(rec=>{const q=rec.split(GS),R=q[2].split(','),src=[];
@@ -325,6 +370,7 @@ function de3(str){
   const p={c:f[1],a:f[2]||(S.length?S[S.length-1].t:''),d:f[3]?f[3].split(',').map(Number):[],e:f[4],t:f[0],
     r:f[5]?f[5].split(RS).map(x=>{const q=x.split(GS);return[q[0],q[1].split(FS)]}):[],i:I,
     x:f[7]?f[7].split(RS).map(x=>{const q=x.split(GS),c=[q[0].split('+'),q[1].split(','),q[2]];if(q.length>3)c.push(q[3]);return c}):[]};
+  if(f[9])p.h=+f[9];
   if(S.length)p.s=S;
   return p;
 }
@@ -392,7 +438,7 @@ function load(p){
   const toks=p.c.split(/\s+/).filter(Boolean);
   pieces=toks.map((w,i)=>{const gi=p.i.findIndex(x=>x.w.includes(i)),gp=gi>=0?p.i[gi]:null;return{pos:i,w:clean(w),pre:(w.match(/^[.,;:!?"“”()]+/)||[''])[0],post:(w.match(/[.,;:!?"“”()]+$/)||[''])[0],def:p.d.includes(i),made:false,ind:gp?gp.t:null,n:gp?gp.n||1:1,ig:gp?gi:null,gs:gp?gp.w.length:0}});
   curRec=[];$('fin').classList.add('hide');$('playarea').classList.remove('hide');$('flow').innerHTML='';level='hard';sel=[];hist=[];hints=0;done=false;defHint=false;indHint=false;lenHint=false;t0=Date.now();ana={};medalT.forEach(clearTimeout);medalT.length=0;$('medal').innerHTML='';$('medal').className='';
-  $('ld').open=false;$('game').classList.remove('hide');$('ptitle').textContent=p.t||'Untitled puzzle';
+  $('ld').open=false;$('game').classList.remove('hide');$('ptitle').textContent=p.t||'Untitled puzzle';pepShow(p.h||0);
   $('share').classList.add('hide');say('');
   clearInterval(tick);tick=setInterval(()=>{if(!done)$('time').textContent=fmt(Date.now()-t0)},500);
   render();
@@ -489,24 +535,43 @@ function apply(res,alts,label,type){
 }
 function swap(i,x){SFX.x('rep');if(recording)curRec.push({f:pieces[i].w,t:x,l:pieces[i].label||'',src:[{w:pieces[i].w,i:0,m:1}]});hist.push(JSON.stringify(pieces));pieces[i]={...pieces[i],w:x};say('');render();tryWin()}
 function restore(i){SFX.x('rep');if(recording)curRec.push({f:pieces[i].w,t:pieces[i].from.map(q=>q.w).join(' '),l:'Original',src:[{w:pieces[i].w,i:0,m:1}]});hist.push(JSON.stringify(pieces));pieces.splice(i,1,...pieces[i].from);byPos();sel=[];say('');render()}
-function tog(i){const k=sel.indexOf(i);if(k>=0){sel.splice(k,1);SFX.uns()}else{sel.push(i);SFX.sel()}say('');render()}
+/* A selection is always a run of neighbouring words: a new word must touch one end, and tapping any selected word, or a word anywhere else, clears the whole selection. */
+function tog(i){
+  const lo=sel.length?Math.min(...sel):0,hi=sel.length?Math.max(...sel):0;
+  if(sel.includes(i)||(sel.length&&i!==lo-1&&i!==hi+1)){sel=[];SFX.uns()}
+  else{sel.push(i);SFX.sel()}
+  say('');render();
+}
+function joinSel(){
+  const els=[...$('clue').children],mid=e=>{const r=e.getBoundingClientRect();return r.top+r.height/2},near=(a,b)=>Math.abs(mid(a)-mid(b))<10;
+  els.forEach((e,i)=>{if(!e.classList.contains('sel'))return;
+    const pv=els[i-1],nx=els[i+1];
+    e.classList.toggle('jl',!!(pv&&pv.classList.contains('sel')&&near(e,pv)));
+    e.classList.toggle('jr',!!(nx&&nx.classList.contains('sel')&&near(e,nx)));
+  });
+}
+addEventListener('resize',()=>{try{joinSel()}catch(e){}});
+try{document.fonts&&document.fonts.ready.then(()=>{try{joinSel()}catch(e){}})}catch(e){}
 function render(){
   const learn=level!=='hard'||defHint,showInd=level==='easy'||indHint;
   [['mEasy','easy'],['mMed','medium'],['mHard','hard']].forEach(([id,l])=>{const b=$(id),lk=!previewMode&&RK[l]>RK[level];b.classList.toggle('on',level===l);b.classList.toggle('lock',lk);b.setAttribute('aria-disabled',lk?'true':'false')});$('dnote').classList.toggle('hide',previewMode);
   const c=$('clue');c.innerHTML='';const S=new Set(sel);let i=0;
   while(i<pieces.length){
     if(S.has(i)){
-      const g=el('div','grp'),first=pieces[i];let last=first;
-      if(first.pre)c.appendChild(el('span','pn b',first.pre));
-      while(i<pieces.length&&S.has(i)){const k=i,p=pieces[k];last=p;if(k>pieces.indexOf(first)&&p.pre)g.appendChild(el('span','pn',p.pre));const b=el('button','gw'+(p.ind&&showInd?' ind':'')+(p.made?' made':''),k===0&&!p.made?cap(p.w):p.w);if(p.ind&&showInd)b.dataset.tip=indTip(p);b.onclick=()=>tog(k);b.disabled=done;g.appendChild(b);i++;if(i<pieces.length&&S.has(i)&&p.post)g.appendChild(el('span','pn',p.post))}
-      c.appendChild(g);
-      if(last.post)c.appendChild(el('span','pn a',last.post));
+      const a=i;while(i<pieces.length&&S.has(i))i++;
+      for(let k=a;k<i;k++){
+        const p=pieces[k];
+        if(p.pre)c.appendChild(el('span','pn b'+(k>a?' sel':''),p.pre));
+        const b=el('button','gw sel'+(p.ind&&showInd?' ind':'')+(p.made?' made':''),k===0&&!p.made?cap(p.w):p.w);if(p.ind&&showInd)b.dataset.tip=indTip(p);b.onclick=()=>tog(k);b.disabled=done;c.appendChild(b);
+        if(p.post)c.appendChild(el('span','pn a'+(k<i-1?' sel':''),p.post));
+      }
     }else{
       const k=i,p=pieces[k];
       {if(p.pre)c.appendChild(el('span','pn b',p.pre));const b=el('button','w'+(p.made?' made':'')+(p.def&&learn?' defb':''),k===0&&!p.made?cap(p.w):p.w);b.onclick=()=>tog(k);b.disabled=done;c.appendChild(b);if(p.post)c.appendChild(el('span','pn a',p.post))}
       i++;
     }
   }
+  joinSel();
   const box=$('opts');box.innerHTML='';
   if(!done&&sel.length){
     const pl=plan();
@@ -597,6 +662,30 @@ let bm={},gctr=0,curG=null,legacyR=[];
 const NUMT=['head','tail','first','last','dropout'],dismissed=new Set();let autoOn=true;
 const nOf=k=>k==='def'?1:k==='double'?2:NUMT.includes(k)?Math.max(1,+$('mn').value||1):1;
 const occ=(toks,i)=>{let n=0;for(let j=0;j<i;j++)if(norm(toks[j])===norm(toks[i]))n++;return n};
+/* Pepper difficulty: 1 green, 2 yellow, 3 orange, 4 red, 5 black with a fiery outline. Empty peppers are outlines. */
+const PEPC=['#4caf50','#f2d229','#f28c1e','#d62828','#161616'],PEPN=['Gentle','Mild','Medium','Hot','Fiery'];
+function pepSVG(k,on){
+  const col=PEPC[k-1],stroke=on?(k===5?'#ff6a00':'rgba(0,0,0,.35)'):'var(--mut)';
+  return '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M20.5 8.5C25 8.5 27 13 25 18C22 25 13 29.500 4.500 28C9 25.500 13 21.500 14 16C15 11 17 8.500 20.500 8.500Z" fill="'+(on?col:'none')+'" stroke="'+stroke+'" stroke-width="'+(on&&k===5?2:1.6)+'" stroke-linejoin="round"/><path d="M20.500 8.500C20 5.500 22 3.500 25 3.500" fill="none" stroke="'+(on?'#2e7d32':'var(--mut)')+'" stroke-width="2" stroke-linecap="round"/></svg>';
+}
+let rating=0;
+function pepGlow(h){return h?(h===5?'#ff6a00':PEPC[h-1]):'transparent'}
+function drawPep(){
+  const box=$('pepbtns');box.innerHTML='';box.style.setProperty('--glow',pepGlow(rating));
+  for(let k=1;k<=5;k++){
+    const b=el('button','pepb'+(k<=rating?' lit':''));b.type='button';b.innerHTML=pepSVG(k,k<=rating);
+    b.setAttribute('aria-label',k+' of 5, '+PEPN[k-1]);b.dataset.tip=k+'/5 · '+PEPN[k-1];
+    b.onclick=()=>{rating=(k===rating)?k-1:k;drawPep();schedulePreview()};
+    box.appendChild(b);
+  }
+}
+function pepShow(h){
+  const box=$('pepshow');box.innerHTML='';
+  if(!h){box.classList.add('hide');return}
+  box.classList.remove('hide');box.style.setProperty('--glow',pepGlow(h));box.title=h+'/5 · '+PEPN[h-1];
+  for(let k=1;k<=5;k++){const d=el('span',k<=h?'lit':'');d.innerHTML=pepSVG(k,k<=h);box.appendChild(d)}
+}
+drawPep();
 function chips(){
   const toks=$('bc').value.split(/\s+/).filter(Boolean);
   Object.keys(bm).forEach(k=>{if(+k>=toks.length)delete bm[k]});
@@ -604,9 +693,11 @@ function chips(){
   const gm={};Object.keys(bm).forEach(k=>{const v=bm[k];if(v&&v.g!=null&&(!(v.g in gm)||+k<gm[v.g]))gm[v.g]=+k});
   if(curG!=null&&!(curG in gm))curG=null;
   const gl=Object.keys(gm).sort((x,y)=>gm[x]-gm[y]),GC=['#5f84df','#6cc27c','#b08bd9','#3fb7b7','#e58fb0','#d4a84b'];
+  const bs=[];
   toks.forEach((t,i)=>{
-    const m=bm[i],b=el('button','bchip'+(m&&m.t==='def'?' isdef':m==='fodder'?' isfod':m?' isind':''),clean(t)+(m?' · '+(m==='fodder'?'Fodder':m.t==='def'?'Definition':tl(m.t,m.n)):''));
-    if(m&&m.g!=null){const open=m.g===curG,col=open?'#c97c30':GC[gl.indexOf(String(m.g))%GC.length];b.style.borderColor=col;b.style.boxShadow='inset 0 -6px 0 '+col;if(open)b.style.borderStyle='dashed'}
+    const m=bm[i],b=el('button','bchip'+(m&&m.t==='def'?' isdef':m==='fodder'?' isfod':m?' isind':''),clean(t));
+    b._w=clean(t);b._lab=m?' · '+(m==='fodder'?'Fodder':m.t==='def'?'Definition':tl(m.t,m.n)):'';
+    if(m&&m.g!=null){const open=m.g===curG;b._st={col:open?'#c97c30':GC[gl.indexOf(String(m.g))%GC.length],open}}
     b.onclick=()=>{
       const v=bm[i],k0=$('mk').value,k=k0==='custom'?'custom:'+(norm($('cn').value)||'custom'):k0;
       if(v&&v.g!=null){
@@ -621,8 +712,20 @@ function chips(){
         else{curG=++gctr;bm[i]={t:k,n:nOf(k0),g:curG}}
       }
       chips();
-    };c.appendChild(b);
+    };bs[i]=b;
   });
+  /* words of one indicator or definition that sit side by side share a single bubble; each word can still be tapped on its own */
+  const paint=(e,st)=>{e.style.borderColor=st.col;e.style.boxShadow='inset 0 -6px 0 '+st.col;if(st.open)e.style.borderStyle='dashed'};
+  for(let i=0;i<toks.length;){
+    const m=bm[i];let j=i;
+    if(m&&m.g!=null)while(j+1<toks.length&&bm[j+1]&&bm[j+1].g===m.g)j++;
+    if(j>i){
+      const w=el('span','bgrp'+(m.t==='def'?' isdef':' isind'));paint(w,bs[i]._st);w.style.boxShadow='inset 0 -6px 0 '+bs[i]._st.col;
+      for(let k=i;k<=j;k++){const b=bs[k];b.className=b.className+' in';b.textContent=b._w+(k===j?b._lab:'');w.appendChild(b)}
+      c.appendChild(w);
+    }else{const b=bs[i];b.textContent=b._w+b._lab;if(b._st)paint(b,b._st);c.appendChild(b)}
+    i=j+1;
+  }
   $('sdone').classList.toggle('hide',curG==null);
   rows();
   schedulePreview();
@@ -646,7 +749,7 @@ function build(){
   if(!d.length){$('bmsg').textContent='Mark at least one word as the definition.';return null}
   const r=wordSwaps().concat(legacyR);
   $('bmsg').textContent='';
-  return{t:$('bt').value.trim(),c:c.split(/\s+/).join(' '),d:d.sort((x,y)=>x-y),i:ind.sort((x,y)=>x.w[0]-y.w[0]),a,e,r,x:customCombos(),s:recSteps.length?recSteps.slice():undefined};
+  return{t:$('bt').value.trim(),c:c.split(/\s+/).join(' '),d:d.sort((x,y)=>x-y),i:ind.sort((x,y)=>x.w[0]-y.w[0]),a,e,r,x:customCombos(),s:recSteps.length?recSteps.slice():undefined,h:rating||undefined};
 }
 $('make').onclick=async()=>{
   const p=build();if(!p)return;
@@ -713,7 +816,7 @@ const DEF={
   middle:['heart','core','centre','center','middle','innards','kernel'],
   alternate:['evenly','regularly','alternately','alternate','intermittently','periodically'],
   remove:['without','losing','dropping','missing','lacking','shedding','removing','ejecting'],
-  half:['halved','half','halves','halving','bisected','split','divided','cut in half','in half','sliced in two','semi']
+  half:['halved','half','half of a','half of','halves','halving','bisected','split','divided','cut in half','in half','sliced in two','semi']
 };
 let custom={};try{custom=JSON.parse(localStorage.getItem('cw-ind')||'{}')||{}}catch(e){custom={}}
 let LEX=DEF,lexSrc='built-in';
@@ -767,7 +870,7 @@ $('edit').onclick=async()=>{
     });
     $('bcx').value=(p.x||[]).map(c=>(c[3]?'custom ('+c[3]+') : ':c[2]?c[2]+' : ':'')+c[0].join(' + ')+' = '+c[1].join(', ')).join('\n');if((p.x||[]).length)$('advx').open=true;
     $('out').classList.add('hide');$('copy').classList.add('hide');
-    recSteps=Array.isArray(p.s)?p.s:[];recUI();
+    recSteps=Array.isArray(p.s)?p.s:[];recUI();rating=p.h||0;drawPep();
     chips();$('emsg').textContent='Loaded. Make your changes above, then press Make share code.';
     $('bt').scrollIntoView({behavior:'smooth',block:'center'});
   }catch(e){$('emsg').textContent='That code doesn’t look right. Check you pasted the whole thing.'}
@@ -890,7 +993,7 @@ function putSnap(o){
   medalT.forEach(clearTimeout);medalT.length=0;clearInterval(tick);
   if(!o){P=null;$('game').classList.add('hide');$('ld').open=true;return}
   P=o.P;pieces=JSON.parse(o.pieces);pieces.forEach((p,i)=>{if(p.pos==null)p.pos=i});sel=o.sel;hist=o.hist;hints=o.hints;t0=Date.now()-o.elapsed;done=o.done;level=o.level;defHint=o.defHint;indHint=o.indHint;lenHint=o.lenHint;ana=o.ana;
-  $('game').classList.remove('hide');$('ptitle').textContent=o.title;$('msg').innerHTML=o.msg;
+  $('game').classList.remove('hide');$('ptitle').textContent=o.title;pepShow(P&&P.h||0);$('msg').innerHTML=o.msg;
   $('fin').innerHTML=o.fin;$('fin').classList.toggle('hide',o.finHide);$('playarea').classList.toggle('hide',o.playHide);$('fin').classList.toggle('gave',o.gave);
   $('share').value=o.share;$('share').classList.toggle('hide',o.shareHide);$('time').textContent=o.time;
   $('medal').innerHTML=o.medal;$('medal').className=o.medalCls;if(o.medalN)$('medal').dataset.n=o.medalN;
@@ -1000,7 +1103,7 @@ $('bclear').onclick=()=>{
   if(!bcArmed){bcArmed=true;b.textContent='Tap again to clear all';setTimeout(()=>{bcArmed=false;b.textContent='Clear'},3000);return}
   bcArmed=false;b.textContent='Clear';
   recording=false;curRec=[];recSteps=[];
-  bm={};curG=null;gctr=0;autoOn=true;dismissed.clear();Object.keys(syn).forEach(k=>delete syn[k]);
+  rating=0;drawPep();bm={};curG=null;gctr=0;autoOn=true;dismissed.clear();Object.keys(syn).forEach(k=>delete syn[k]);
   legacyR=[];['bt','bc','ba','bcx','ecode','out','cn'].forEach(id=>{$(id).value=''});$('cnrow').classList.add('hide');
   $('mk').value='def';$('mn').value=1;$('nrow').classList.add('hide');
   $('advx').open=true;
@@ -1087,7 +1190,6 @@ function drawDaily(){
   if(!code)return;
   const st=dState()[k],dt=new Date(k+'T12:00:00').toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'});
   $('dsub').textContent=dt+(st==='solved'?' · ✓ solved':st==='gave'?' · gave up':'');
-  $('dplay').textContent=st?'Play again':'Play';
 }
 async function initDaily(){
   try{const r=await fetch('daily.json?v='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;dailyData=await r.json()}catch(e){dailyData=null}
@@ -1127,6 +1229,18 @@ function noise(at,dur,vol,o){
     node.connect(g);g.connect(a.destination);s.start(t);s.stop(t+dur+0.02);
   }catch(e){}
 }
+function drawSettings(){
+  const box=$('setlist');box.innerHTML='';
+  const row=(n,d,ex)=>{const r=el('div','setrow');r.appendChild(el('b','',n));r.appendChild(el('div','setd',d));if(ex)r.appendChild(el('div','sete','e.g. '+ex));box.appendChild(r)};
+  row('Replacement','A word or phrase is swapped for another with a similar meaning. It has no indicator.');
+  Object.keys(TYPES).forEach(t=>row(TYPES[t],BRIEF[t].replace('letter(s)','letters'),(LEX[t]||[]).slice(0,5).map(x=>x.split(':')[0]).join(', ')));
+  row('Custom','A step the puzzle’s author names themselves, with its own indicator word.');
+}
+const setClose=()=>$('setm').classList.add('hide');
+$('cog').onclick=()=>{drawSettings();$('setm').classList.remove('hide');$('setx').focus()};
+$('setx').onclick=setClose;
+$('setm').addEventListener('click',e=>{if(e.target===$('setm'))setClose()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')setClose()});
 const tipEl=document.createElement('div');tipEl.id='tip';document.body.appendChild(tipEl);
 document.addEventListener('mouseover',e=>{const t=e.target.closest&&e.target.closest('[data-tip]');if(!t){tipEl.style.display='none';return}
   tipEl.textContent=t.dataset.tip;tipEl.style.display='block';const r=t.getBoundingClientRect(),w=tipEl.offsetWidth;
@@ -1157,11 +1271,12 @@ const SFX={
     [523,659,784,1047].slice(0,short?3:4).forEach((f,i)=>tone(f,.28+i*.09,.4,.05));
   }
 };
+const sndLbl=()=>sndOn()?'🔊 Sound on':'🔇 Sound off';
 $('snd').onclick=()=>{
   try{localStorage.setItem('cw-snd',sndOn()?'0':'1')}catch(e){}
-  $('snd').textContent=sndOn()?'🔊':'🔇';if(sndOn())SFX.sel();
+  $('snd').textContent=sndLbl();if(sndOn())SFX.sel();
 };
-$('snd').textContent=sndOn()?'🔊':'🔇';
+$('snd').textContent=sndLbl();
 
 /* Puzzle archive: every daily puzzle up to today, newest first */
 const archTitle={};let archShown=30;
