@@ -280,29 +280,48 @@ function unpack(o){
 }
 /* Format 3 (prefix "."): plain separated text, recorded steps point at clue words or earlier steps instead of repeating them, then deflate. The encoder decodes its own result and keeps it only if it matches exactly. */
 const US='\x1f',RS='\x1e',GS='\x1d',FS='\x1c';
+function lab3(R,I,nt){
+  const g=new Set();R.forEach(r=>{if(r[0]==='G')g.add(+r.slice(1));else if(r[0]!=='L'&&+r<nt){const k=+r,gi=I.findIndex(x=>x.w.includes(k));if(gi>=0)g.add(gi)}});
+  if(!g.size)return'Replacement';
+  if(g.size>1)return null;
+  const x=I[[...g][0]];return tl(x.t,x.n);
+}
 function ser3(p){
-  const toks=String(p.c).split(/\s+/).filter(Boolean).map(clean),S=p.s||[];
-  const isI=k=>(p.i||[]).some(g=>g.w.includes(k))?1:0;
+  const toks=String(p.c).split(/\s+/).filter(Boolean).map(clean),S=p.s||[],I=p.i||[];
+  const isI=k=>I.some(g=>g.w.includes(k))?1:0;
   const last=S.length?S[S.length-1].t:null;
-  const refs=(st,j)=>st.src.map(q=>{
-    if(!q.m){const k=toks.findIndex((w,k)=>w===q.w&&isI(k)===(q.i?1:0));if(k>=0)return String(k)}
-    else for(let u=j-1;u>=0;u--)if(S[u].t===q.w)return String(toks.length+u);
-    return 'L'+((q.i?1:0)+(q.m?2:0))+q.w;
-  }).join(',');
+  const refs=(st,j)=>{
+    const R=[];let q=st.src,u=0;
+    while(u<q.length){
+      const it=q[u];let done=false;
+      if(!it.m&&it.i)for(let gi=0;gi<I.length&&!done;gi++){
+        const ws=I[gi].w.map(k=>toks[k]);
+        if(u+ws.length<=q.length&&ws.every((w,v)=>!q[u+v].m&&q[u+v].i&&q[u+v].w===w)){R.push('G'+gi);u+=ws.length;done=true}
+      }
+      if(done)continue;
+      if(!it.m){const k=toks.findIndex((w,k)=>w===it.w&&isI(k)===(it.i?1:0));if(k>=0){R.push(String(k));u++;continue}}
+      else{let hit=-1;for(let v=j-1;v>=0;v--)if(S[v].t===it.w){hit=v;break}if(hit>=0){R.push(String(toks.length+hit));u++;continue}}
+      R.push('L'+((it.i?1:0)+(it.m?2:0))+it.w);u++;
+    }
+    return R;
+  };
   return[p.t||'',p.c,last!==null&&last===p.a?'':p.a,(p.d||[]).join(','),p.e||'',
     (p.r||[]).map(x=>x[0]+GS+x[1].join(FS)).join(RS),
-    (p.i||[]).map(g=>g.w.join(',')+GS+g.t+GS+g.n).join(RS),
+    I.map(g=>g.w.join(',')+GS+g.t+GS+g.n).join(RS),
     (p.x||[]).map(c=>c[0].join('+')+GS+c[1].join(',')+GS+c[2]+(c.length>3?GS+c[3]:'')).join(RS),
-    S.map((st,j)=>st.t+GS+st.l+GS+refs(st,j)).join(RS)].join(US);
+    S.map((st,j)=>{const R=refs(st,j);return st.t+GS+(st.l===lab3(R,I,toks.length)?'':st.l)+GS+R.join(',')}).join(RS)].join(US);
 }
 function de3(str){
   const f=str.split(US);if(f.length!==9)throw 0;
   const toks=f[1].split(/\s+/).filter(Boolean).map(clean),I=f[6]?f[6].split(RS).map(x=>{const q=x.split(GS);return{w:q[0].split(',').map(Number),t:q[1],n:+q[2]}}):[];
   const isI=k=>I.some(g=>g.w.includes(k))?1:0,S=[];
-  if(f[8])f[8].split(RS).forEach(rec=>{const q=rec.split(GS),src=q[2].split(',').map(r=>{
-    if(r[0]==='L'){const fl=+r[1];return{w:r.slice(2),i:fl&1?1:0,m:fl&2?1:0}}
-    const k=+r;return k<toks.length?{w:toks[k],i:isI(k),m:0}:{w:S[k-toks.length].t,i:0,m:1}});
-    S.push({t:q[0],l:q[1],f:src.map(x=>x.w).join(' + '),src})});
+  if(f[8])f[8].split(RS).forEach(rec=>{const q=rec.split(GS),R=q[2].split(','),src=[];
+    R.forEach(r=>{
+      if(r[0]==='G')I[+r.slice(1)].w.forEach(k=>src.push({w:toks[k],i:1,m:0}));
+      else if(r[0]==='L'){const fl=+r[1];src.push({w:r.slice(2),i:fl&1?1:0,m:fl&2?1:0})}
+      else{const k=+r;src.push(k<toks.length?{w:toks[k],i:isI(k),m:0}:{w:S[k-toks.length].t,i:0,m:1})}
+    });
+    S.push({t:q[0],l:q[1]||lab3(R,I,toks.length),f:src.map(x=>x.w).join(' + '),src})});
   const p={c:f[1],a:f[2]||(S.length?S[S.length-1].t:''),d:f[3]?f[3].split(',').map(Number):[],e:f[4],t:f[0],
     r:f[5]?f[5].split(RS).map(x=>{const q=x.split(GS);return[q[0],q[1].split(FS)]}):[],i:I,
     x:f[7]?f[7].split(RS).map(x=>{const q=x.split(GS),c=[q[0].split('+'),q[1].split(','),q[2]];if(q.length>3)c.push(q[3]);return c}):[]};
