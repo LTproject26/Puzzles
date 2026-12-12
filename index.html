@@ -112,6 +112,11 @@ textarea{min-height:70px;resize:vertical}
 .pepb{background:none;border:0;padding:2px;cursor:pointer;line-height:0}
 .pepb svg{width:26px;height:26px;display:block}
 .pepb.lit svg,.pepshow .lit svg{filter:drop-shadow(0 0 3px var(--glow,transparent))}
+.pepfil{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 8px}
+.pf{display:inline-flex;align-items:center;gap:3px;padding:3px 9px 3px 5px;border-radius:999px;border:2px solid var(--line);background:var(--chip);color:var(--fg);font:700 .95rem var(--sans);cursor:pointer;transition:opacity .15s,border-color .15s}
+.pf svg{width:20px;height:20px;display:block}
+.pfs .pf{opacity:.45}.pfs .pf.psel{opacity:1;border-color:var(--pc);box-shadow:0 0 0 2px var(--pc)}
+.pfnote{font-size:.85rem;font-style:italic;color:var(--mut);margin:0 0 8px}
 .pepshow{display:flex;justify-content:center;gap:2px;margin:-2px 0 4px}
 .pepshow svg{width:20px;height:20px}
 .bgrp{display:inline-flex;align-items:center;background:var(--bg);border:3px solid var(--yel);border-radius:10px}
@@ -215,7 +220,7 @@ main.shake{animation:shake var(--d,.55s) ease-in-out}
     <div class="h2">Solution</div>
     <div class="sol" id="sol"></div>
     <div class="links"><button class="pill sm" id="clr">clear selection</button><button class="pill sm" id="undo">undo</button><button class="pill sm" id="reset">reset</button></div>
-    <div class="dnote" id="onote">The order of the words matters, and an indicator usually acts on the fodder words around it.</div>
+    <div class="dnote" id="onote">The order of the words matters; an indicator usually acts on the fodder words around it</div>
     <div class="acts"><button class="big" id="giveup">give up</button><button class="big" id="lower">lower difficulty</button></div>
     <div class="msg" id="msg"></div>
     </div>
@@ -419,6 +424,7 @@ const indTip=p=>{const t=String(p.ind),n=p.n||1;if(t.startsWith('custom:'))retur
 const SHMAP={replacement:'replace',rep:'replace',replace:'replace'};
 Object.keys(TYPES).forEach(k=>{SHMAP[k]=k;SHMAP[SH[k]]=k;SHMAP[TYPES[k].toLowerCase()]=k});
 const shType=x=>x?(SHMAP[x]||''):'';
+const xInd=p=>!p.ind&&(P&&P.x||[]).some(c=>c[2]&&(c[2]==='ind'?p.made&&c[0][0]===norm(p.w):!shType(c[2])&&!p.made&&c[2]===norm(p.w)));
 const RK={easy:0,medium:1,hard:2};
 function splitInd(L){
   const ci=L.indexOf(':');if(ci>=0)return[L.slice(0,ci),L.slice(ci+1)];
@@ -562,7 +568,7 @@ function render(){
       for(let k=a;k<i;k++){
         const p=pieces[k];
         if(p.pre)c.appendChild(el('span','pn b'+(k>a?' sel':''),p.pre));
-        const b=el('button','gw sel'+(p.ind&&showInd?' ind':'')+(p.made?' made':''),k===0&&!p.made?cap(p.w):p.w);if(p.ind&&showInd)b.dataset.tip=indTip(p);b.onclick=()=>tog(k);b.disabled=done;c.appendChild(b);
+        const b=el('button','gw sel'+((p.ind||xInd(p))&&showInd?' ind':'')+(p.made?' made':''),k===0&&!p.made?cap(p.w):p.w);if(showInd&&(p.ind||xInd(p)))b.dataset.tip=p.ind?indTip(p):'A custom indicator with its own rule.';b.onclick=()=>tog(k);b.disabled=done;c.appendChild(b);
         if(p.post)c.appendChild(el('span','pn a'+(k<i-1?' sel':''),p.post));
       }
     }else{
@@ -921,20 +927,35 @@ function saveHH(h){try{localStorage.setItem('cw-hist',JSON.stringify(h))}catch(e
 function trimCodes(h){let n=0;h.forEach(x=>{if(x.code){n++;if(n>50)delete x.code}})}
 function rec(ms,n,gave){
   if(P&&P.dd)markDaily(P.dd,gave);
-  const h=loadHH(),e={t:P.t||'Untitled puzzle',ts:Date.now(),ms,hints:n,level,gave:!!gave};
+  const h=loadHH(),e={t:P.t||'Untitled puzzle',ts:Date.now(),ms,hints:n,level,gave:!!gave,h:P.h||0};
   if(P.dd)e.dd=P.dd;
   h.unshift(e);trimCodes(h);saveHH(h.slice(0,3000));try{drawArchive()}catch(err){}
   if(!P.dd){const q=P,ts=e.ts;encC(q).then(c=>{const h2=loadHH(),x=h2.find(y=>y.ts===ts&&!y.dd&&!y.code);if(x){x.code=c;trimCodes(h2);saveHH(h2)}}).catch(()=>{})}
 }
 function histMeta(x,ds){
   const n=x.gave?0:({easy:1,medium:2,hard:3}[x.level]||0);
-  return (ds||new Date(x.ts).toLocaleDateString())+' · '+fmt(x.ms)+(x.hints?' · lowered '+x.hints+'×':'')+' · '+x.level+' '+'★'.repeat(n)+'☆'.repeat(3-n)+' '+n+'/3'+(x.gave?' · gave up':'');
+  return (ds||new Date(x.ts).toLocaleDateString())+' · '+fmt(x.ms)+(x.hints?' · lowered '+x.hints+'×':'')+' · '+x.level+' '+'★'.repeat(n)+'☆'.repeat(3-n)+' '+n+'/3'+(x.h?' · '+PEPN[x.h-1]+' '+x.h+'/5':'')+(x.gave?' · gave up':'');
 }
+let pepFil=null;
 function drawHist(){
-  const h=loadHH(),st=$('stats'),box=$('hlist');st.innerHTML='';box.innerHTML='';
-  $('hclr').classList.toggle('hide',!h.length);
-  if(!h.length){st.appendChild(el('div','sub','No solved puzzles yet. Solve one and it will show up here.'));return}
-  const sv=h.filter(x=>!x.gave),gu=h.length-sv.length;
+  const all=loadHH(),st=$('stats'),box=$('hlist');st.innerHTML='';box.innerHTML='';
+  $('hclr').classList.toggle('hide',!all.length);
+  if(!all.length){st.appendChild(el('div','sub','No solved puzzles yet. Solve one and it will show up here.'));return}
+  const h=all;
+  const per=[0,0,0,0,0,0];all.forEach(x=>{if(!x.gave)per[x.h||0]++});
+  const fr=el('div','pepfil'+(pepFil!=null?' pfs':''));fr.setAttribute('role','group');fr.setAttribute('aria-label','Filter statistics by pepper rating');
+  for(let k=(per[0]?0:1);k<=5;k++){
+    const b=el('button','pf'+(pepFil===k?' psel':''));b.type='button';b.setAttribute('aria-pressed',pepFil===k?'true':'false');
+    b.style.setProperty('--pc',k?(k===5?'#ff6a00':PEPC[k-1]):'var(--mut)');
+    b.innerHTML=(k?pepSVG(k,true):'<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="4" fill="var(--mut)"/></svg>')+'<span>'+per[k]+'</span>';
+    b.dataset.tip=(k?k+'/5 · '+PEPN[k-1]:'No rating')+' · '+per[k]+' solved'+(pepFil===k?' · tap to clear':'');
+    b.onclick=e=>{e.stopPropagation();pepFil=pepFil===k?null:k;drawHist()};
+    fr.appendChild(b);
+  }
+  st.appendChild(fr);
+  const fl=pepFil==null?all:all.filter(x=>(x.h||0)===pepFil);
+  if(pepFil!=null)st.appendChild(el('div','pfnote','Showing '+(pepFil?PEPN[pepFil-1]+' '+pepFil+'/5':'unrated')+' only. Tap it again or tap elsewhere to clear, or tap another pepper to switch.'));
+  const sv=fl.filter(x=>!x.gave),gu=fl.length-sv.length;
   const cnt={easy:0,medium:0,hard:0};sv.forEach(x=>{if(cnt[x.level]!=null)cnt[x.level]++});
   st.appendChild(el('strong','','Solved: '+sv.length+(gu?' · Gave up: '+gu:'')));
   st.appendChild(el('div','hmeta','Easy ★ '+cnt.easy+' · Medium ★★ '+cnt.medium+' · Hard ★★★ '+cnt.hard));
@@ -959,6 +980,7 @@ function drawHist(){
     c.appendChild(r);box.appendChild(c);
   });
 }
+document.addEventListener('click',e=>{if(pepFil!=null&&!e.target.closest('.pepfil')){pepFil=null;try{drawHist()}catch(_){}}});
 let armed=false;
 $('hclr').onclick=()=>{
   const b=$('hclr');
