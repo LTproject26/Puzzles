@@ -325,13 +325,13 @@ function pack(p){
   const o={c:p.c,a:p.a,d:p.d};if(p.t)o.t=p.t;if(p.e)o.e=p.e;if(p.h)o.h=p.h;if(p.r&&p.r.length)o.r=p.r;
   const I=normI(p.i||[]);if(I.length)o.i=I.map(g=>[g.w,g.t,g.n||1]);
   if(p.x&&p.x.length)o.x=p.x;
-  if(p.s&&p.s.length)o.s=p.s.map(st=>{const src=st.src||String(st.f).split(' + ').map(w=>({w,i:0,m:0}));return[st.t,st.l||'',src.map(q=>[q.w,(q.i?1:0)+(q.m?2:0)])]});
+  if(p.s&&p.s.length)o.s=p.s.map(st=>{const src=st.src||String(st.f).split(' + ').map(w=>({w,i:0,m:0}));const e=[st.t,st.l||'',src.map(q=>[q.w,(q.i?1:0)+(q.m?2:0)])];if(st.o&&st.o.length)e.push(st.o);return e});
   return o;
 }
 function unpack(o){
   const p={c:o.c,a:o.a,d:o.d,e:o.e||'',t:o.t||'',r:o.r||[],i:(o.i||[]).map(g=>({w:g[0],t:g[1],n:g[2]})),x:o.x||[]};
   if(o.h)p.h=o.h;
-  if(o.s)p.s=o.s.map(e=>({t:e[0],l:e[1],f:e[2].map(q=>q[0]).join(' + '),src:e[2].map(q=>({w:q[0],i:q[1]&1?1:0,m:q[1]&2?1:0}))}));
+  if(o.s)p.s=o.s.map(e=>{const st={t:e[0],l:e[1],f:e[2].map(q=>q[0]).join(' + '),src:e[2].map(q=>({w:q[0],i:q[1]&1?1:0,m:q[1]&2?1:0}))};if(e[3]&&e[3].length)st.o=e[3];return st});
   return p;
 }
 /* Format 3 (prefix "."): plain separated text, recorded steps point at clue words or earlier steps instead of repeating them, then deflate. The encoder decodes its own result and keeps it only if it matches exactly. */
@@ -365,7 +365,7 @@ function ser3(p){
     (p.r||[]).map(x=>x[0]+GS+x[1].join(FS)).join(RS),
     I.map(g=>g.w.join(',')+GS+g.t+GS+g.n).join(RS),
     (p.x||[]).map(c=>c[0].join('+')+GS+c[1].join(',')+GS+c[2]+(c.length>3?GS+c[3]:'')).join(RS),
-    S.map((st,j)=>{const R=refs(st,j);return st.t+GS+(st.l===lab3(R,I,toks.length)?'':st.l)+GS+R.join(',')}).join(RS)].concat(p.h?[String(p.h)]:[]).join(US);
+    S.map((st,j)=>{const R=refs(st,j);return st.t+GS+(st.l===lab3(R,I,toks.length)?'':st.l)+GS+R.join(',')+(st.o&&st.o.length?GS+st.o.join(FS):'')}).join(RS)].concat(p.h?[String(p.h)]:[]).join(US);
 }
 function de3(str){
   const f=str.split(US);if(f.length!==9&&f.length!==10)throw 0;
@@ -377,7 +377,7 @@ function de3(str){
       else if(r[0]==='L'){const fl=+r[1];src.push({w:r.slice(2),i:fl&1?1:0,m:fl&2?1:0})}
       else{const k=+r;src.push(k<toks.length?{w:toks[k],i:isI(k),m:0}:{w:S[k-toks.length].t,i:0,m:1})}
     });
-    S.push({t:q[0],l:q[1]||lab3(R,I,toks.length),f:src.map(x=>x.w).join(' + '),src})});
+    const st={t:q[0],l:q[1]||lab3(R,I,toks.length),f:src.map(x=>x.w).join(' + '),src};if(q[3])st.o=q[3].split(FS);S.push(st)});
   const p={c:f[1],a:f[2]||(S.length?S[S.length-1].t:''),d:f[3]?f[3].split(',').map(Number):[],e:f[4],t:f[0],
     r:f[5]?f[5].split(RS).map(x=>{const q=x.split(GS);return[q[0],q[1].split(FS)]}):[],i:I,
     x:f[7]?f[7].split(RS).map(x=>{const q=x.split(GS),c=[q[0].split('+'),q[1].split(','),q[2]];if(q.length>3)c.push(q[3]);return c}):[]};
@@ -474,8 +474,8 @@ function operate(type,n,ops){
   else if(type==='alternate'&&ops.length){const s=ops.join('');r=[[...s].filter((_,i)=>i%2===0).join(''),[...s].filter((_,i)=>i%2===1).join('')]}
   else if(type==='half'&&ops.length===1&&ops[0].length>1){const w=ops[0],lo=Math.floor(w.length/2),hi=Math.ceil(w.length/2);r=[w.slice(0,lo),w.slice(0,hi),w.slice(w.length-lo),w.slice(w.length-hi)]}
   else if(type==='remove'&&ops.length===2){for(const [x,y] of [[ops[0],ops[1]],[ops[1],ops[0]]])if(x!==y&&x.includes(y))r.push(x.replace(y,''))}
-  else if(type==='anagram'&&ops.length===1){
-    const w=ops[0],s=x=>[...x].sort().join('');
+  else if(type==='anagram'&&ops.length>=1){
+    const w=ops.join(''),s=x=>[...x].sort().join('');
     if(!ana[w]){const set=new Set();if(s(w)===s(a))set.add(a);for(let t=0;t<40&&set.size<5;t++){const x=[...w].sort(()=>Math.random()-.5).join('');if(x!==w)set.add(x)}ana[w]=[...set]}
     r=ana[w];
   }
@@ -496,6 +496,16 @@ function comboRes(c,ws){
     }
   }
   return out;
+}
+const sessSeed=Math.random().toString(36).slice(2);
+function hash(str){let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+function pickOffers(label,list){
+  if(recording||!P||!P.s||!sel.length)return list;
+  const f=[...sel].sort((a,b)=>a-b).map(i=>pieces[i].w).join(' + ');
+  const st=P.s.find(q=>q.l===label&&q.f===f&&q.t!=null);
+  if(!st)return list;
+  if(st.o&&st.o.length){const L=[st.t].concat(st.o.filter(x=>x!==st.t));return L.sort((a,b)=>hash(sessSeed+f+a)-hash(sessSeed+f+b))}
+  return list.includes(st.t)?list:list.concat([st.t]);
 }
 function plan(){
   const idx=[...sel].sort((a,b)=>a-b),ps=idx.map(i=>pieces[i]).filter(p=>p.ind!=='filler'),out={rep:null,ops:null,type:null,n:1,inds:[]},cnt={};
@@ -539,7 +549,9 @@ function byPos(){pieces.forEach((p,i)=>{if(p.pos==null)p.pos=i});pieces.sort((a,
 function apply(res,alts,label,type){
   SFX.x(type||'rep');hist.push(JSON.stringify(pieces));
   const idx=[...sel].sort((a,b)=>a-b),from=idx.map(i=>pieces[i]);
-  if(recording)curRec.push({f:from.map(p=>p.w).join(' + '),t:res,l:label||'',src:from.map(p=>({w:p.w,i:p.ind?1:0,m:p.made?1:0}))});
+  if(recording){const rc={f:from.map(p=>p.w).join(' + '),t:res,l:label||'',src:from.map(p=>({w:p.w,i:p.ind?1:0,m:p.made?1:0}))};
+    if(alts&&alts.length>4){const oth=alts.filter(x=>x!==res);for(let k=oth.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[oth[k],oth[j]]=[oth[j],oth[k]]}rc.o=oth.slice(0,3)}
+    curRec.push(rc)}
   const anchor=from.find(p=>!p.ind)||from[0];
   pieces=pieces.filter((_,i)=>!idx.includes(i));
   pieces.push({pos:anchor.pos,w:res,def:false,made:true,ind:null,from,alts,label});
@@ -590,7 +602,7 @@ function render(){
   if(!done&&sel.length){
     const pl=plan();
     const rows=[];let curw=null,orig=null;
-    const put=(label,list,fn)=>{let r=rows.find(q=>q.l===label);if(!r){r={l:label,items:[]};rows.push(r)}list.forEach(x=>{if(x!==curw&&!r.items.some(i=>i[0]===x))r.items.push([x,()=>fn(x)])})};
+    const put=(label,list,fn)=>{if(curw==null)list=pickOffers(label,list);let r=rows.find(q=>q.l===label);if(!r){r={l:label,items:[]};rows.push(r)}list.forEach(x=>{if(x!==curw&&!r.items.some(i=>i[0]===x))r.items.push([x,()=>fn(x,list)])})};
     const draw=(label,items)=>{const s=el('div','sec');s.appendChild(el('div','lab',label));const o=el('div','opts');
       items.forEach(([x,fn])=>{const b=el('button','opt',x);b.appendChild(el('span','bd',String(x.replace(/[^a-z]/gi,'').length)));b.onclick=fn;o.appendChild(b)});
       s.appendChild(o);box.appendChild(s)};
@@ -599,9 +611,9 @@ function render(){
       put(p.label||'Options',p.alts||[],x=>swap(i0,x));
       orig=[[p.from.map(q=>q.w).join(' '),()=>restore(i0)]];
     }
-    if(pl.rep)put('Replacement',pl.rep,x=>apply(x,pl.rep,'Replacement','rep'));
-    if(pl.ops){const lb=pl.type?tl(pl.type,pl.n):'Combine';put(lb,pl.ops,x=>apply(x,pl.ops,lb,pl.type?(String(pl.type).startsWith('custom:')?'custom':pl.type):'combine'))}
-    Object.keys(pl.cl||{}).forEach(k=>{const l=[...new Set(pl.cl[k])],lb=cap(k);put(lb,l,x=>apply(x,l,lb,'custom'))});
+    if(pl.rep)put('Replacement',pl.rep,(x,L)=>apply(x,L,'Replacement','rep'));
+    if(pl.ops){const lb=pl.type?tl(pl.type,pl.n):'Combine';put(lb,pl.ops,(x,L)=>apply(x,L,lb,pl.type?(String(pl.type).startsWith('custom:')?'custom':pl.type):'combine'))}
+    Object.keys(pl.cl||{}).forEach(k=>{const l=[...new Set(pl.cl[k])],lb=cap(k);put(lb,l,(x,L)=>apply(x,L,lb,'custom'))});
     rows.forEach(r=>{if(r.items.length)draw(r.l,r.items)});
     if(orig)draw('Original',orig);
     if(!pl.ops&&!Object.keys(pl.cl||{}).length&&pl.inds.length&&showInd){
@@ -615,7 +627,7 @@ function render(){
   $('undo').disabled=!hist.length||done;$('clr').disabled=!sel.length||done;
 }
 function solved(){const rest=pieces.filter(p=>!p.def&&p.ind!=='filler'),defs=pieces.filter(p=>p.def).length;return rest.length===1&&rest[0].w.toLowerCase().replace(/[\s\-–]/g,'')===P.a.toLowerCase()&&defs===P.d.length}
-function tryWin(){if(!done&&solved())win()}
+function tryWin(){if(!done&&solved()){pieces=pieces.filter(p=>p.ind!=='filler');win()}}
 function confetti(){const LV=level,N={easy:60,medium:120,hard:200}[LV],LIFE={easy:100,medium:130,hard:170}[LV],SZ={easy:1,medium:1.2,hard:1.5}[LV];
   if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   const cv=document.createElement('canvas');cv.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50';
