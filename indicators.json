@@ -1,17 +1,188 @@
 {
-  "container": ["inside", "within", "holding", "holds", "housing", "embracing", "around", "clutching", "keeping", "grabbing", "swallowing", "jamming", "wearing", "boxing", "capturing", "containing", "bottling", "cradling", "harbouring", "admitting", "entering", "filling", "stuffing", "interrupting"],
-  "reversal": ["back", "backed", "returned", "returning", "reversed", "reverse", "reversing", "recalled", "retiring", "retreating", "withdrawn", "overturned", "flipped", "rising", "raised", "upturned", "backward", "backwards", "mirrored"],
-  "join": ["with", "plus", "joining", "joined", "adding", "added", "combined", "combining", "alongside", "beside", "attached", "linking", "uniting", "meeting"],
-  "first": ["headless", "beheaded", "topless", "decapitated", "unopened", "leaderless"],
-  "last": ["endless", "unfinished", "incomplete", "curtailed", "docked", "tailless", "truncated"],
-  "anagram": ["broken", "mixed", "scrambled", "confused", "shuffled", "jumbled", "tangled", "twisted", "rebuilt", "reformed", "reworked", "ruined", "damaged", "disturbed", "shaken", "stirred", "wild", "crazy", "mad", "drunk", "awful", "terrible", "strange", "unusual", "messy", "upset", "odd", "oddly", "novel"],
-  "head": ["initially", "originally", "opening", "firstly", "a trio of:3", "a pair of:2", "a couple of:2", "a brace of:2", "a quartet of:4"],
-  "tail": ["finally", "ultimately", "lastly", "closing", "ending"],
-  "outer": ["outskirts", "borders", "edges", "extremes", "outwardly", "boundary"],
-  "dropout": ["trimmed", "peeled", "shelled", "skinned", "stripped", "shucked", "husked", "pared", "topped and tailed"],
-  "double": ["doubled", "double", "twice", "twofold", "repeated", "repeatedly", "duplicated", "again", "tripled:3", "thrice:3"],
-  "middle": ["heart", "core", "centre", "center", "middle", "innards", "kernel"],
-  "alternate": ["evenly", "regularly", "alternately", "alternate", "intermittently", "periodically"],
-  "remove": ["without", "losing", "dropping", "missing", "lacking", "shedding", "removing", "ejecting"],
-  "half": ["halved", "half", "half of a", "half of", "halves", "halving", "bisected", "split", "divided", "cut in half", "in half", "sliced in two", "semi"]
+  "container": [
+    "inside", "within", "holding", "holds", "hold", "held", "housing",
+    "houses", "housed", "house", "embracing", "embraces", "embraced",
+    "embrace", "around", "clutching", "clutches", "clutched", "keeping",
+    "keeps", "kept", "grabbing", "grabs", "grabbed", "swallowing", "swallows",
+    "swallowed", "jamming", "jams", "jammed", "wearing", "wears", "wore",
+    "worn", "boxing", "boxes", "boxed", "capturing", "captures", "captured",
+    "containing", "contains", "contained", "bottling", "bottles", "bottled",
+    "cradling", "cradles", "cradled", "harbouring", "harbours", "harboured",
+    "admitting", "admits", "admitted", "entering", "enters", "entered",
+    "filling", "fills", "filled", "stuffing", "stuffs", "stuffed",
+    "interrupting", "interrupts", "interrupted", "hugging", "hugs", "hugged",
+    "gripping", "grips", "gripped", "seizing", "seizes", "seized", "eating",
+    "eats", "ate", "eaten", "consuming", "consumes", "consumed", "devouring",
+    "devours", "devoured", "accepting", "accepts", "accepted", "receiving",
+    "receives", "received", "taking in", "takes in", "took in", "taken in",
+    "carrying", "carries", "carried", "trapping", "traps", "trapped",
+    "bagging", "bags", "bagged", "lining", "lines", "lined", "imprisoning",
+    "imprisons", "imprisoned", "restraining", "restrains", "restrained",
+    "covering", "covers", "covered", "sheltering", "shelters", "sheltered"
+  ],
+
+  "reversal": [
+    "back", "backed", "backing", "returned", "returning", "returns", "return",
+    "reversed", "reverse", "reverses", "reversing", "recalled", "recalling",
+    "recalls", "retiring", "retires", "retired", "retreating", "retreats",
+    "retreated", "withdrawn", "withdrawing", "withdraws", "withdrew",
+    "overturned", "overturning", "overturns", "flipped", "flipping", "flips",
+    "rising", "rises", "rose", "risen", "raised", "raising", "raises",
+    "upturned", "backward", "backwards", "mirrored", "mirroring", "mirrors",
+    "reflected", "reflecting", "reflects", "recoiling", "recoils", "recoiled",
+    "turned up", "turning up", "turns up", "going up", "goes up",
+    "going back", "goes back", "coming back", "comes back", "came back",
+    "sent back", "sending back", "brought back", "bringing back", "held up",
+    "taken back", "taking back", "going west", "heading west", "to the west",
+    "overthrown", "overthrowing"
+  ],
+
+  "join": [
+    "with", "plus", "joining", "joins", "joined", "join", "adding", "adds",
+    "added", "add", "combined", "combining", "combines", "combine",
+    "alongside", "beside", "attached", "attaching", "attaches", "linking",
+    "links", "linked", "uniting", "unites", "united", "meeting", "meets",
+    "met", "next to", "touching", "together with", "coupled with",
+    "married to", "wedded to", "pairing with", "paired with", "followed by",
+    "before", "preceding", "precedes", "ahead of", "in front of", "leads",
+    "leading to"
+  ],
+
+  "first": [
+    "headless", "beheaded", "beheading", "beheads", "topless", "decapitated",
+    "decapitating", "decapitates", "unopened", "leaderless"
+  ],
+
+  "last": [
+    "endless", "endlessly", "unending", "unfinished", "incomplete",
+    "curtailed", "curtailing", "curtails", "docked", "docking", "docks",
+    "tailless", "truncated", "truncating", "truncates", "shortened",
+    "shortening", "cut short", "not finished", "almost", "nearly", "mostly",
+    "not quite"
+  ],
+
+  "anagram": [
+    "broken", "breaking", "breaks", "break", "broke", "mixed", "mixing",
+    "mixes", "mix", "scrambled", "scrambling", "scrambles", "scramble",
+    "confused", "confusing", "confuses", "confuse", "shuffled", "shuffling",
+    "shuffles", "shuffle", "jumbled", "jumbling", "jumbles", "jumble",
+    "tangled", "tangling", "tangles", "twisted", "twisting", "twists",
+    "twist", "rebuilt", "rebuilding", "rebuilds", "reformed", "reforming",
+    "reforms", "reworked", "reworking", "reworks", "ruined", "ruining",
+    "ruins", "damaged", "damaging", "damages", "disturbed", "disturbing",
+    "disturbs", "shaken", "shaking", "shakes", "shake", "stirred", "stirring",
+    "stirs", "stir", "wild", "wildly", "crazy", "crazily", "mad", "madly",
+    "drunk", "drunken", "drunkenly", "awful", "awfully", "terrible",
+    "terribly", "strange", "strangely", "unusual", "unusually", "messy",
+    "messily", "upset", "upsetting", "upsets", "odd", "oddly", "novel", "new",
+    "fresh", "freshly", "cooked", "cooking", "cooks", "dancing", "dances",
+    "danced", "wrecked", "wrecking", "wrecks", "spoilt", "spoiled",
+    "spoiling", "bad", "badly", "sloppy", "sloppily", "crooked", "poor",
+    "poorly", "silly", "nasty", "tossed", "tossing", "tosses", "assorted",
+    "various", "varied", "varying", "variously", "changed", "changing",
+    "changes", "converted", "converting", "converts", "transformed",
+    "transforming", "transforms", "modified", "modifying", "modifies",
+    "adapted", "adapting", "adapts", "adjusted", "adjusting", "adjusts",
+    "arranged", "arranging", "arranges", "organised", "organized", "mangled",
+    "mangling", "mangles", "manipulated", "manipulating", "manipulates",
+    "random", "randomly", "erratic", "erratically", "flustered", "agitated",
+    "excited", "disorderly", "chaotic", "unruly", "exotic", "bizarre",
+    "weird", "peculiar", "curious", "funny", "rum", "at sea", "in a mess",
+    "in a state", "all over the place"
+  ],
+
+  "head": [
+    "initially", "initial", "originally", "opening", "openers", "firstly",
+    "first", "at first", "at the start", "to begin with", "to start with",
+    "starting", "starts", "beginning", "begins", "leading", "leaders of",
+    "leader of", "heads of", "head of", "first of", "first off", "primarily",
+    "at the outset", "for starters", "first trio:3", "first pair:2",
+    "first two:2", "first three:3", "first four:4", "a trio of:3",
+    "a pair of:2", "a couple of:2", "a brace of:2", "a duo of:2",
+    "a quartet of:4", "a threesome of:3"
+  ],
+
+  "tail": [
+    "finally", "ultimately", "lastly", "closing", "ending", "endings", "last",
+    "last of", "at last", "in the end", "at the end", "at the close",
+    "eventually", "terminally", "tails of", "tail of", "ends of", "end of",
+    "finishing", "finish of", "concluding", "conclusion of", "final",
+    "finale of"
+  ],
+
+  "outer": [
+    "outskirts", "borders", "edges", "extremes", "outwardly", "boundary",
+    "boundaries", "bounds", "limits", "perimeter", "outside", "exterior",
+    "externally", "frames", "margins", "fringes", "periphery"
+  ],
+
+  "dropout": [
+    "trimmed", "trimming", "trims", "peeled", "peeling", "peels", "shelled",
+    "shelling", "skinned", "skinning", "skins", "stripped", "stripping",
+    "strips", "shucked", "shucking", "husked", "husking", "pared", "paring",
+    "pares", "topped and tailed", "topping and tailing", "unwrapped",
+    "unwrapping", "undressed", "undressing", "uncovered", "naked", "bare",
+    "skinless"
+  ],
+
+  "double": [
+    "doubled", "double", "doubling", "doubles", "twice", "twice over",
+    "twofold", "two times", "repeated", "repeatedly", "repeating", "repeats",
+    "duplicated", "duplicating", "duplicates", "again", "once more",
+    "all over again", "echoed", "echoing", "echoes", "tripled:3",
+    "tripling:3", "triples:3", "triple:3", "thrice:3", "threefold:3",
+    "three times:3", "quadrupled:4", "quadruple:4", "fourfold:4",
+    "four times:4"
+  ],
+
+  "middle": [
+    "heart", "hearts", "heart of", "core", "core of", "centre", "centre of",
+    "center", "center of", "middle", "middle of", "innards", "kernel", "guts",
+    "inner", "interior", "nub", "nucleus", "pith", "marrow", "bowels",
+    "essence of", "in the middle of", "in the heart of", "at the heart of",
+    "central", "centrally", "midst"
+  ],
+
+  "alternate": [
+    "evenly", "regularly", "regular", "alternately", "alternate",
+    "alternating", "alternates", "alternated", "intermittently",
+    "periodically", "every other", "every second", "each second",
+    "now and then", "on and off", "off and on", "from time to time",
+    "occasionally", "sporadically", "sometimes", "spasmodically",
+    "at intervals", "every so often"
+  ],
+
+  "remove": [
+    "without", "losing", "loses", "lost", "lose", "dropping", "drops",
+    "dropped", "drop", "missing", "lacking", "lacks", "lacked", "shedding",
+    "sheds", "shed", "removing", "removes", "removed", "remove", "ejecting",
+    "ejects", "ejected", "leaving out", "leaves out", "left out", "omitting",
+    "omits", "omitted", "excluding", "excludes", "excluded", "deleting",
+    "deletes", "deleted", "abandoning", "abandons", "abandoned", "expelling",
+    "expels", "expelled", "discarding", "discards", "discarded", "minus",
+    "less", "taking out", "takes out", "took out", "taken out", "out of",
+    "free of", "free from", "extracting", "extracts", "extracted"
+  ],
+
+  "follow": [
+    "follows", "follow", "following", "after", "behind", "trailing", "trails",
+    "trailed", "chasing", "chases", "chased", "tailing", "tailed", "pursuing",
+    "pursues", "pursued", "succeeding", "succeeds", "succeeded",
+    "going after", "goes after", "went after", "coming after", "comes after",
+    "came after", "in pursuit of", "at the back of", "at the rear of",
+    "to the rear of", "preceded by", "led by", "headed by"
+  ],
+
+  "filler": [
+    "of", "the", "a", "an"
+  ],
+
+  "half": [
+    "halved", "half", "half of a", "half of", "half of the", "half the",
+    "half a", "one half of", "halves", "halving", "bisected", "bisecting",
+    "bisects", "bisect", "split", "splitting", "splits", "divided",
+    "dividing", "divides", "cut in half", "cut in two", "split in two",
+    "divided in two", "in half", "in two", "sliced in two", "semi", "demi",
+    "hemi"
+  ]
 }
