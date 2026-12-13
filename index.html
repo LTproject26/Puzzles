@@ -207,6 +207,7 @@ main.shake{animation:shake var(--d,.55s) ease-in-out}
 .fans{font:700 2.6rem var(--sans);color:#7a86f0;text-align:center;margin:0}
 .fdef{font:400 1.6rem var(--serif);text-align:center;border-bottom:2px solid var(--fg);width:fit-content;margin:0;padding:0 6px}
 .fsum{text-align:center;color:var(--mut);margin:8px 0}
+#fin.gave #shbtn{display:none}
 @media(prefers-reduced-motion:reduce){.fl-row{animation:none}}
 .msg.tight{min-height:0;margin:4px 0}
 .msg.tight:empty{display:none}
@@ -273,8 +274,7 @@ main.shake{animation:shake var(--d,.55s) ease-in-out}
       <div id="flow"></div>
       <div class="fline"><div class="fdef" id="fdef"></div><div class="fans" id="fans"></div></div>
       <div class="fsum" id="fsum"></div>
-      <textarea id="share" class="hide" readonly></textarea>
-      <div class="row" style="justify-content:center"><button class="pill" id="replay">← Replay</button></div>
+      <div class="row" style="justify-content:center"><button class="pill" id="replay">← Replay</button><button class="pill" id="shbtn">Share</button></div>
     </div>
   </div>
 </section>
@@ -489,7 +489,7 @@ function splitInd(L){
   const m2=L.match(/^\s*([a-zA-Z]+)[-–—](.*)$/);if(m2&&SHMAP[m2[1].toLowerCase()])return[m2[1],m2[2]];
   return['',L];
 }
-let P=null,pieces=[],sel=[],hist=[],hints=0,t0=0,done=false,level='hard',tick=null,defHint=false,indHint=false,lenHint=false,ana={},hlist=[],hintUse=0,chkUse=0,chkMem={};
+let shareTxt='',P=null,pieces=[],sel=[],hist=[],hints=0,t0=0,done=false,level='hard',tick=null,defHint=false,indHint=false,lenHint=false,ana={},hlist=[],hintUse=0,chkUse=0,chkMem={};
 
 function show(v){['P','B','T','I','H'].forEach(k=>{$('v'+k).classList.toggle('hide',v!==k);$('t'+k).classList.toggle('on',v===k)});if(v!=='T'){leaveTut();stopDemo()}if(v==='B')enterPreview();else leavePreview();if(v==='T'){enterTut();startDemo()}}
 $('tP').onclick=()=>show('P');$('tB').onclick=()=>show('B');$('tT').onclick=()=>show('T');$('tI').onclick=()=>show('I');$('bind').onclick=()=>show('I');$('ibuild').onclick=()=>show('B');$('tH').onclick=()=>{show('H');drawHist()};
@@ -502,7 +502,7 @@ function load(p){
   pieces=toks.map((w,i)=>{const gi=p.i.findIndex(x=>x.w.includes(i)),gp=gi>=0?p.i[gi]:null;return{pos:i,w:clean(w),pre:(w.match(/^[.,;:!?"“”()]+/)||[''])[0],post:(w.match(/[.,;:!?"“”()]+$/)||[''])[0],def:p.d.includes(i),made:false,ind:gp?gp.t:null,n:gp?gp.n||1:1,ig:gp?gi:null,gs:gp?gp.w.length:0}});
   curRec=[];$('fin').classList.add('hide');$('playarea').classList.remove('hide');$('flow').innerHTML='';level='hard';sel=[];hist=[];hints=0;hlist=[];hintUse=0;chkUse=0;chkMem={};done=false;defHint=false;indHint=false;lenHint=false;t0=Date.now();ana={};medalT.forEach(clearTimeout);medalT.length=0;$('medal').innerHTML='';$('medal').className='';
   $('ld').open=false;$('game').classList.remove('hide');$('ptitle').textContent=p.t||'Untitled puzzle';pepShow(p.h||0);
-  $('share').classList.add('hide');say('');
+  shareTxt='';say('');
   clearInterval(tick);tick=setInterval(()=>{if(!done)$('time').textContent=fmt(Date.now()-t0)},500);
   render();
 }
@@ -791,8 +791,7 @@ function win(){
     done=true;clearInterval(tick);sel=[];render();
     $('sol').textContent=ansDisp(P);
     const tm=fmt(Date.now()-t0);$('msg').innerHTML='<span class="win">'+stars+' Solved in '+tm+'</span>';
-    const sh=$('share');sh.value='Clue Workshop · “'+(P.t||'Untitled')+'” · solved in '+tm+(hints?' · lowered '+hints+'×':'')+(hintUse?' · '+hintUse+' hint'+(hintUse>1?'s':''):'')+(chkUse?' · '+chkUse+' check'+(chkUse>1?'s':''):'')+' · '+level[0].toUpperCase()+level.slice(1)+' mode '+stars;
-    sh.classList.remove('hide');
+
   showFin(true);
   if(!previewMode){rec(Date.now()-t0,hints);try{confetti()}catch(e){}}
   celebrate();SFX.win();
@@ -1168,7 +1167,7 @@ const solT=[];
 function takeSnap(){
   if(!P)return null;
   return{P,pieces:JSON.stringify(pieces),sel:[...sel],hist:[...hist],hints,hlist:JSON.stringify(hlist),hintUse,chkUse,chkMem:JSON.stringify(chkMem),elapsed:Date.now()-t0,done,level,defHint,indHint,lenHint,ana,
-    fin:$('fin').innerHTML,finHide:$('fin').classList.contains('hide'),playHide:$('playarea').classList.contains('hide'),gave:$('fin').classList.contains('gave'),msg:$('msg').innerHTML,share:$('share').value,shareHide:$('share').classList.contains('hide'),time:$('time').textContent,sol:$('sol').textContent,
+    fin:$('fin').innerHTML,finHide:$('fin').classList.contains('hide'),playHide:$('playarea').classList.contains('hide'),gave:$('fin').classList.contains('gave'),msg:$('msg').innerHTML,share:shareTxt,time:$('time').textContent,sol:$('sol').textContent,
     medal:$('medal').innerHTML,medalCls:$('medal').className,medalN:$('medal').dataset.n,title:$('ptitle').textContent}
 }
 function putSnap(o){
@@ -1177,7 +1176,7 @@ function putSnap(o){
   P=o.P;pieces=JSON.parse(o.pieces);pieces.forEach((p,i)=>{if(p.pos==null)p.pos=i});sel=o.sel;hist=o.hist;hints=o.hints;hlist=JSON.parse(o.hlist||'[]');hintUse=o.hintUse||0;chkUse=o.chkUse||0;chkMem=JSON.parse(o.chkMem||'{}');t0=Date.now()-o.elapsed;done=o.done;level=o.level;defHint=o.defHint;indHint=o.indHint;lenHint=o.lenHint;ana=o.ana;
   $('game').classList.remove('hide');$('ptitle').textContent=o.title;pepShow(P&&P.h||0);$('msg').innerHTML=o.msg;
   $('fin').innerHTML=o.fin;$('fin').classList.toggle('hide',o.finHide);$('playarea').classList.toggle('hide',o.playHide);$('fin').classList.toggle('gave',o.gave);
-  $('share').value=o.share;$('share').classList.toggle('hide',o.shareHide);$('time').textContent=o.time;
+  shareTxt=o.share||'';$('time').textContent=o.time;
   $('medal').innerHTML=o.medal;$('medal').className=o.medalCls;if(o.medalN)$('medal').dataset.n=o.medalN;
   tick=setInterval(()=>{if(!done)$('time').textContent=fmt(Date.now()-t0)},500);
   render();if(done)$('sol').textContent=o.sol;
@@ -1271,10 +1270,19 @@ function showFin(solvedIt){
   const toks=P.c.split(/\s+/).filter(Boolean);
   $('fdef').textContent=cap(P.d.map(i=>toks[i]).filter(Boolean).map(clean).join(' ').toLowerCase());
   const tm=fmt(Date.now()-t0),stars='★'.repeat({easy:1,medium:2,hard:3}[level]);
-  $('fsum').textContent=solvedIt?stars+' Solved in '+tm+' · '+cap(level)+(hints?' · lowered '+hints+'×':'')+(hintUse?' · '+hintUse+' hint'+(hintUse>1?'s':''):'')+(chkUse?' · '+chkUse+' check'+(chkUse>1?'s':''):''):'Gave up after '+tm;
+  {const fs=$('fsum');fs.innerHTML='';
+    if(solvedIt){
+      const n={easy:1,medium:2,hard:3}[level],nm='“'+(P.t||'Untitled')+'”';
+      fs.appendChild(document.createTextNode(nm+' · Solved in '+tm+' · '));fs.appendChild(starsNode(n));
+      fs.appendChild(document.createTextNode((hints?' · lowered '+hints+'×':'')+' hints: '+hintUse+' checks: '+chkUse));
+      shareTxt=nm+' · solved in '+tm+' · '+'★'.repeat(n)+'☆'.repeat(3-n)+' hints: '+hintUse+' checks: '+chkUse+'\n'+location.href.split('#')[0].split('?')[0];
+    }else{fs.textContent='Gave up after '+tm;shareTxt=''}}
   $('fin').scrollIntoView&&$('fin').scrollIntoView({block:'nearest'});
 }
 $('fin').addEventListener('click',e=>{
+  if(e.target.closest&&e.target.closest('#shbtn')){const b=$('shbtn');if(shareTxt){const ok=()=>{b.textContent='Copied ✓';clearTimeout(b._t);b._t=setTimeout(()=>{b.textContent='Share'},1600)};
+    const fb=()=>{const t=document.createElement('textarea');t.value=shareTxt;t.style.cssText='position:fixed;opacity:0';document.body.appendChild(t);t.select();try{document.execCommand('copy')}catch(err){}t.remove();ok()};
+    try{navigator.clipboard.writeText(shareTxt).then(ok,fb)}catch(err){fb()}}return}
   if(e.target.closest&&e.target.closest('#replay')&&P){load(P);if(previewMode){level=pvLevel;render()}}
 });
 
