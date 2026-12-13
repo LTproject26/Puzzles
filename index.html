@@ -71,12 +71,12 @@ main{max-width:560px;margin:0 auto;padding:14px 14px 48px}
 .indrow .lab{margin-bottom:6px}
 .indw{font:italic 700 1.4rem var(--serif);border-bottom:4px solid var(--org)}
 .h2{font-weight:700;font-size:1.45rem;text-align:center;margin:26px 0 14px}
-.sol{display:block;margin:0 auto;min-width:96px;text-align:center;border:4px solid var(--blue);background:var(--chip);border-radius:999px;padding:6px 26px;font:700 1.3rem var(--sans);text-transform:uppercase}
-.acts{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin:22px 0 8px}
+.sol{display:block;width:fit-content;max-width:100%;box-sizing:border-box;margin:0 auto;min-width:120px;text-align:center;border:4px solid var(--blue);background:var(--chip);border-radius:999px;padding:6px 20px;font:700 1.3rem var(--sans);text-transform:uppercase}
+.acts{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:18px 0 8px}
 .big{border:0;border-radius:999px;padding:12px 20px;font:700 1.05rem var(--sans);cursor:pointer;color:#fff;background:#4d6486;box-shadow:0 5px 0 rgba(0,0,0,.35)}
 .big:disabled{opacity:.4;box-shadow:none;cursor:default}
 #giveup{background:#7a5461}
-.links{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:26px 0 0}
+.links{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:20px 0 0}
 .lnk{background:none;border:0;color:var(--mut);text-decoration:underline;cursor:pointer;font:inherit}
 .lnk:disabled{opacity:.4;cursor:default}
 .links .pill:disabled{opacity:.4;box-shadow:none;cursor:default}
@@ -158,14 +158,26 @@ main.shake{animation:shake var(--d,.55s) ease-in-out}
 #fin #medal:empty{height:150px}
 #fin.gave #medal{display:none}
 .big.lock{opacity:.4;box-shadow:none;cursor:default}
-#hintbox{margin:6px 0 10px}
-.hrow{animation:none!important;margin:10px 0 2px}
+#hintbox{margin:4px 0 6px}
+#hintbox .h2{font-size:1.05rem;margin:8px 0 4px}
+#hintbox .fl-src{font-size:.85rem;padding:5px 16px}
+#hintbox .hbox{min-width:44px;height:28px;font-size:.75rem;border-radius:10px;padding:0 8px}
+#hintbox .hbox.rev{color:var(--fg);letter-spacing:.04em}
+#hintbox .fl-res{font-size:.85rem;padding:4px 12px;border-radius:10px}
+.hrow{animation:none!important;margin:6px 0 0}
 .hsrc{justify-self:end;display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;align-items:center}
 .hsrc .fl-src{justify-self:auto}
 .hbox{justify-self:start;min-width:54px;height:34px;box-sizing:border-box;border:2px solid var(--mut);border-radius:12px;background:var(--chip);display:inline-flex;align-items:center;justify-content:center;padding:0 10px;font:700 .85rem var(--sans);color:var(--mut)}
-.hexp{text-align:center;font-size:.92rem;color:var(--mut);margin:2px 8px 12px}
+.hexp{text-align:center;font-size:.8rem;color:var(--mut);margin:2px 8px 8px}
 .hexp i{color:var(--fg)}
 #democard .clue{pointer-events:none;font-size:1.3rem;margin:14px 0 6px}
+.demoo{min-height:122px}
+.demoo .sec{margin:6px 0 0}
+.demoo .lab{font-size:.95rem;margin-bottom:8px}
+.demoo .opts{gap:12px 16px;margin-bottom:24px}
+.demoo .opt{font-size:1rem;padding:9px 14px;cursor:default;pointer-events:none}
+.demoo .bd{width:30px;height:30px;font-size:.85rem;bottom:-16px;right:-8px}
+.demoo .opt.pk{outline:3px solid #6cc27c;outline-offset:3px}
 .demonote{min-height:3.4em;text-align:center;font-size:.92rem;color:var(--mut)}
 .demonote i{color:var(--fg)}
 .fl-row{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;margin:12px 0;animation:fadeUp .5s both}
@@ -237,12 +249,12 @@ main.shake{animation:shake var(--d,.55s) ease-in-out}
     <div class="dnote" id="dnote">When you lower the difficulty you cannot go back up unless you reset the puzzle.</div>
     <div class="clue" id="clue"></div>
     <div id="opts"></div>
+    <div id="hintbox" class="hide"></div>
     <div class="h2">Solution</div>
     <div class="sol" id="sol"></div>
     <div class="links"><button class="pill sm" id="clr">clear selection</button><button class="pill sm" id="undo">undo</button><button class="pill sm" id="reset">reset</button></div>
     <div class="dnote" id="onote">The order of the words matters; an indicator usually acts on the fodder words around it</div>
     <div class="acts"><button class="big" id="giveup">give up</button><button class="big" id="hint">hint</button></div>
-    <div id="hintbox" class="hide"></div>
     <div class="msg" id="msg"></div>
     </div>
     <div id="fin" class="hide">
@@ -321,6 +333,7 @@ main.shake{animation:shake var(--d,.55s) ease-in-out}
     <details class="adv" id="demod" open style="margin-top:0"><summary style="font:700 1.17rem var(--sans);color:var(--fg)">Watch a clue being solved</summary>
     <p class="sub" style="margin:8px 0 4px">A recorded solution plays by itself. You can’t tap anything here.</p>
     <div class="clue" id="demoClue" aria-hidden="true"></div>
+    <div class="demoo" id="demoOpts" aria-hidden="true"></div>
     <div class="demonote" id="demoNote" aria-live="off"></div>
     </details>
   </div>
@@ -700,9 +713,7 @@ function renderHints(){
     const src=st.src||String(st.f).split(' + ').map(w=>({w,i:0,m:0})),dn=stepDone(h.idx);
     const row=el('div','fl-row hrow'),L=el('div','hsrc');
     let grp=null;
-    const flush=()=>{grp=null};
     src.forEach(x=>{
-      if(x.m){flush();const have=pieces.some(p=>p.made&&String(p.w).toLowerCase()===String(x.w).toLowerCase());L.appendChild(have?el('div','fl-res',String(x.w).toUpperCase()):el('div','hbox',''));return}
       if(!grp){grp={node:el('div','fl-src'),last:null};L.appendChild(grp.node)}
       if(x.i&&grp.last&&grp.last.i){grp.last.node.textContent+=' '+x.w;return}
       if(grp.node.childNodes.length)grp.node.appendChild(document.createTextNode(' '));
@@ -710,7 +721,7 @@ function renderHints(){
     });
     row.appendChild(L);row.appendChild(el('div','fl-arr','→'));
     const T=String(st.t),n=T.replace(/[^a-z]/gi,'').length;
-    row.appendChild(dn?el('div','fl-res',T.toUpperCase()):el('div','hbox',h.stage>=2?n+(n===1?' letter':' letters'):''));
+    row.appendChild(dn?el('div','fl-res',T.toUpperCase()):h.stage>=3?el('div','hbox rev',T.toUpperCase()):el('div','hbox',h.stage>=2?n+(n===1?' letter':' letters'):''));
     hb.appendChild(row);
     if(h.stage>=3){const e=el('div','hexp');e.appendChild(partsNode(explainParts(P,st)));hb.appendChild(e)}
   });
@@ -1354,13 +1365,28 @@ function demoDraw(){
   joinSel(c);
 }
 $('demod').addEventListener('toggle',()=>{if(!$('demod').open)stopDemo();else if(!$('vT').classList.contains('hide'))startDemo()});
+function demoOffers(q,st){
+  const L=[String(st.t)];
+  (st.o||[]).forEach(x=>{x=String(x);if(!L.includes(x))L.push(x)});
+  if(st.l==='Replacement'){
+    const src=st.src||String(st.f).split(' + ').map(w=>({w,i:0,m:0})),key=norm(src.filter(x=>!x.i).map(x=>x.w).join(' ')),hit=(q.r||[]).find(x=>norm(x[0])===key);
+    if(hit)hit[1].forEach(x=>{x=String(x).toLowerCase();if(!L.includes(x))L.push(x)});
+  }
+  return L.slice(0,6).sort((a,b)=>hash('demo'+st.f+a)-hash('demo'+st.f+b));
+}
+function demoOpts(label,list){
+  const b=$('demoOpts');b.innerHTML='';if(!label)return;
+  const s=el('div','sec');s.appendChild(el('div','lab',label));const o=el('div','opts');
+  list.forEach(x=>{const t=el('div','opt',x);t.appendChild(el('span','bd',String(x.replace(/[^a-z]/gi,'').length)));o.appendChild(t)});
+  s.appendChild(o);b.appendChild(s);
+}
 function stopDemo(){demo.run++;demo.tid.forEach(clearTimeout);demo.tid=[]}
 async function startDemo(){
   stopDemo();const my=demo.run;
   const q=await pickDemo();if(my!==demo.run)return;
   const raw=String(q.c).split(/\s+/).filter(Boolean),I=normI(q.i||[]);
   demo.toks=raw.map((r,k)=>({w:clean(r),raw:r,def:(q.d||[]).includes(k),ind:I.some(g=>g.w.includes(k)&&g.t!=='filler'),made:false,sel:false}));
-  const note=$('demoNote');note.textContent='';demoDraw();
+  const note=$('demoNote');note.textContent='';demoOpts();demoDraw();
   const at=(ms,fn)=>demo.tid.push(setTimeout(()=>{if(my===demo.run)fn()},ms));
   let T=1800;
   q.s.forEach(st=>{
@@ -1370,12 +1396,13 @@ async function startDemo(){
       for(let a=0;a+n<=tk.length&&s0<0;a++){if(src.every((x,k)=>String(tk[a+k].w).toLowerCase()===String(x.w).toLowerCase()))s0=a}
       if(s0<0)return;
       demo.cur={s0,n};for(let k=s0;k<s0+n;k++)tk[k].sel=true;
-      demoDraw();note.textContent='';note.appendChild(partsNode(explainParts(q,st)));try{SFX.sel()}catch(e){}
+      demoDraw();demoOpts(st.l||'Options',demoOffers(q,st));note.textContent='';note.appendChild(partsNode(explainParts(q,st)));try{SFX.sel()}catch(e){}
     });
+    at(T+1700,()=>{if(!demo.cur)return;[...$('demoOpts').querySelectorAll('.opt')].forEach(o=>{if(o.firstChild.textContent===String(st.t))o.classList.add('pk')})});
     at(T+2800,()=>{
       const c=demo.cur;if(!c)return;
       demo.toks.splice(c.s0,c.n,{w:String(st.t),raw:String(st.t),made:true,sel:false,def:false,ind:false});
-      demo.cur=null;demoDraw();try{SFX.pop&&SFX.pop()}catch(e){}
+      demo.cur=null;demoOpts();demoDraw();try{SFX.pop&&SFX.pop()}catch(e){}
     });
     T+=2800+1800;
   });
