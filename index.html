@@ -155,6 +155,10 @@ main.shake{animation:shake var(--d,.55s) ease-in-out}
 .hrow{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .hrow strong{font-family:var(--serif)}
 .hmeta{color:var(--mut);font-size:.9rem}
+.stars.s1 .sf{color:#c98445}
+.stars.s2 .sf{color:#b8bfcb}
+.stars.s3 .sf{color:var(--yel2)}
+.stars .sg{opacity:.22}
 .fclue{font:700 1.5rem var(--serif);text-align:center;margin:8px 0 10px}
 #fin #medal{height:150px;margin-top:0}
 #fin #medal:empty{height:150px}
@@ -1077,9 +1081,13 @@ function rec(ms,n,gave){
   h.unshift(e);trimCodes(h);saveHH(h.slice(0,3000));try{drawArchive()}catch(err){}
   if(!P.dd){const q=P,ts=e.ts;encC(q).then(c=>{const h2=loadHH(),x=h2.find(y=>y.ts===ts&&!y.dd&&!y.code);if(x){x.code=c;trimCodes(h2);saveHH(h2)}}).catch(()=>{})}
 }
+function starsNode(n){const st=el('span','stars s'+n);for(let k=0;k<3;k++)st.appendChild(el('span',k<n?'sf':'sg','★'));return st}
 function histMeta(x,ds){
-  const n=x.gave?0:({easy:1,medium:2,hard:3}[x.level]||0);
-  return (ds||new Date(x.ts).toLocaleDateString())+' · '+fmt(x.ms)+(x.hints?' · lowered '+x.hints+'×':'')+(x.hu?' · '+x.hu+' hint'+(x.hu>1?'s':''):'')+(x.ck?' · '+x.ck+' check'+(x.ck>1?'s':''):'')+' · '+x.level+' '+'★'.repeat(n)+'☆'.repeat(3-n)+' '+n+'/3'+(x.h?' · '+PEPN[x.h-1]+' '+x.h+'/5':'')+(x.gave?' · gave up':'');
+  const n=x.gave?0:({easy:1,medium:2,hard:3}[x.level]||0),f=document.createDocumentFragment();
+  f.appendChild(document.createTextNode((ds||new Date(x.ts).toLocaleDateString())+' · '+fmt(x.ms)+(x.hints?' · lowered '+x.hints+'×':'')+(x.hu?' · '+x.hu+' hint'+(x.hu>1?'s':''):'')+(x.ck?' · '+x.ck+' check'+(x.ck>1?'s':''):'')+' · '));
+  f.appendChild(starsNode(n));
+  f.appendChild(document.createTextNode((x.h?' · '+PEPN[x.h-1]+' '+x.h+'/5':'')+(x.gave?' · gave up':'')));
+  return f;
 }
 let pepFil=null;
 function drawHist(){
@@ -1103,14 +1111,14 @@ function drawHist(){
   const sv=fl.filter(x=>!x.gave),gu=fl.length-sv.length;
   const cnt={easy:0,medium:0,hard:0};sv.forEach(x=>{if(cnt[x.level]!=null)cnt[x.level]++});
   st.appendChild(el('strong','','Solved: '+sv.length+(gu?' · Gave up: '+gu:'')));
-  st.appendChild(el('div','hmeta','Easy ★ '+cnt.easy+' · Medium ★★ '+cnt.medium+' · Hard ★★★ '+cnt.hard));
+  {const m=el('div','hmeta'),T=t=>m.appendChild(document.createTextNode(t));T('Easy ');m.appendChild(starsNode(1));T(' '+cnt.easy+' · Medium ');m.appendChild(starsNode(2));T(' '+cnt.medium+' · Hard ');m.appendChild(starsNode(3));T(' '+cnt.hard);st.appendChild(m)}
   if(sv.length){const best=Math.min(...sv.map(x=>x.ms)),avg=sv.reduce((a,x)=>a+x.ms,0)/sv.length;st.appendChild(el('div','hmeta','Fastest '+fmt(best)+' · Average '+fmt(avg)))}
   {const hs=sv.reduce((a,x)=>a+(x.hu||0),0),ha=fl.reduce((a,x)=>a+(x.hu||0),0);st.appendChild(el('div','hmeta','Hints used: '+ha+(sv.length?' · Average per solve '+(hs/sv.length).toFixed(1):'')))}
   {const cs=sv.reduce((a,x)=>a+(x.ck||0),0),ca=fl.reduce((a,x)=>a+(x.ck||0),0);st.appendChild(el('div','hmeta','Checks used: '+ca+(sv.length?' · Average per solve '+(cs/sv.length).toFixed(1):'')))}
   h.forEach(x=>{
     const c=el('div','card'),r=el('div','hrow'),left=el('div');
     left.appendChild(el('strong','',x.t));
-    left.appendChild(el('div','hmeta',histMeta(x)));
+    {const m=el('div','hmeta');m.appendChild(histMeta(x));left.appendChild(m)}
     r.appendChild(left);
     if(x.code||x.dd){
       const b=el('button','pill sm','Play again');
@@ -1529,7 +1537,7 @@ async function drawArchive(){
     const best=sv[0]||es[0],ds=new Date(k+'T12:00:00').toLocaleDateString();
     const c=el('div','card'),r=el('div','hrow'),left=el('div');
     left.appendChild(el('strong','',archTitle[k]||'Daily puzzle'));
-    left.appendChild(el('div','hmeta',best?histMeta(best,ds):ds+(st[k]==='solved'?' · ✓ solved':st[k]==='gave'?' · gave up':' · not played')));
+    {const m=el('div','hmeta');if(best)m.appendChild(histMeta(best,ds));else m.textContent=ds+(st[k]==='solved'?' · ✓ solved':st[k]==='gave'?' · gave up':' · not played');left.appendChild(m)}
     const b=el('button','pill sm',best||st[k]?'Play again':'Play');
     b.onclick=async()=>{try{const q=await decC(dailyData[k]);q.dd=k;q.t=q.t||'Daily puzzle';show('P');load(q)}catch(e){}};
     r.appendChild(left);r.appendChild(b);c.appendChild(r);list.appendChild(c);
