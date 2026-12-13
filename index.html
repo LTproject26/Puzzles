@@ -43,6 +43,8 @@ main{max-width:560px;margin:0 auto;padding:14px 14px 48px}
 .clue{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px;margin:26px 0 10px;font:700 1.5rem var(--serif)}
 .w{font:inherit;color:var(--fg);background:var(--chip);border:3px solid var(--yel);border-radius:10px;padding:4px 12px;cursor:pointer}
 .w.made{border-color:var(--yel2)}
+.w.made.ck-ok{border-color:#6cc27c}
+.w.made.ck-bad{border-color:#e0524f}
 .made{text-transform:uppercase;letter-spacing:.04em;font-size:1.2rem}
 .defw{font-weight:400;padding:4px 12px;border-bottom:3px solid var(--fg)}
 .w.defb{background:none;border-color:transparent;border-bottom:3px solid var(--fg);border-radius:0;font-weight:400}
@@ -163,6 +165,8 @@ main.shake{animation:shake var(--d,.55s) ease-in-out}
 #hintbox .fl-src{font-size:.85rem;padding:5px 16px}
 #hintbox .hbox{min-width:44px;height:28px;font-size:.75rem;border-radius:10px;padding:0 8px}
 #hintbox .hbox.rev{color:var(--fg);letter-spacing:.04em}
+#hintbox .hbox.fin{background:var(--blue);border-color:var(--blue);color:#fff;border-radius:999px;padding:0 14px}
+#hintbox .fl-res.fin{border-radius:999px;padding:4px 16px}
 #hintbox .fl-res{font-size:.85rem;padding:4px 12px;border-radius:10px}
 .hrow{animation:none!important;margin:6px 0 0}
 .hsrc{justify-self:end;display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;align-items:center}
@@ -254,7 +258,7 @@ main.shake{animation:shake var(--d,.55s) ease-in-out}
     <div class="sol" id="sol"></div>
     <div class="links"><button class="pill sm" id="clr">clear selection</button><button class="pill sm" id="undo">undo</button><button class="pill sm" id="reset">reset</button></div>
     <div class="dnote" id="onote">The order of the words matters; an indicator usually acts on the fodder words around it</div>
-    <div class="acts"><button class="big" id="giveup">give up</button><button class="big" id="hint">hint</button></div>
+    <div class="acts"><button class="big" id="giveup">give up</button><button class="big" id="hint">hint</button><button class="big" id="check">check</button></div>
     <div class="msg" id="msg"></div>
     </div>
     <div id="fin" class="hide">
@@ -476,7 +480,7 @@ function splitInd(L){
   const m2=L.match(/^\s*([a-zA-Z]+)[-–—](.*)$/);if(m2&&SHMAP[m2[1].toLowerCase()])return[m2[1],m2[2]];
   return['',L];
 }
-let P=null,pieces=[],sel=[],hist=[],hints=0,t0=0,done=false,level='hard',tick=null,defHint=false,indHint=false,lenHint=false,ana={},hlist=[],hintUse=0;
+let P=null,pieces=[],sel=[],hist=[],hints=0,t0=0,done=false,level='hard',tick=null,defHint=false,indHint=false,lenHint=false,ana={},hlist=[],hintUse=0,chkUse=0,chkMem={};
 
 function show(v){['P','B','T','I','H'].forEach(k=>{$('v'+k).classList.toggle('hide',v!==k);$('t'+k).classList.toggle('on',v===k)});if(v!=='T'){leaveTut();stopDemo()}if(v==='B')enterPreview();else leavePreview();if(v==='T'){enterTut();startDemo()}}
 $('tP').onclick=()=>show('P');$('tB').onclick=()=>show('B');$('tT').onclick=()=>show('T');$('tI').onclick=()=>show('I');$('tH').onclick=()=>{show('H');drawHist()};
@@ -487,7 +491,7 @@ function load(p){
   p.r=(p.r||[]).map(x=>[x[0],Array.isArray(x[1])?x[1]:[x[1]]]);p.i=normI(p.i||[]);p.x=p.x||[];P=p;
   const toks=p.c.split(/\s+/).filter(Boolean);
   pieces=toks.map((w,i)=>{const gi=p.i.findIndex(x=>x.w.includes(i)),gp=gi>=0?p.i[gi]:null;return{pos:i,w:clean(w),pre:(w.match(/^[.,;:!?"“”()]+/)||[''])[0],post:(w.match(/[.,;:!?"“”()]+$/)||[''])[0],def:p.d.includes(i),made:false,ind:gp?gp.t:null,n:gp?gp.n||1:1,ig:gp?gi:null,gs:gp?gp.w.length:0}});
-  curRec=[];$('fin').classList.add('hide');$('playarea').classList.remove('hide');$('flow').innerHTML='';level='hard';sel=[];hist=[];hints=0;hlist=[];hintUse=0;done=false;defHint=false;indHint=false;lenHint=false;t0=Date.now();ana={};medalT.forEach(clearTimeout);medalT.length=0;$('medal').innerHTML='';$('medal').className='';
+  curRec=[];$('fin').classList.add('hide');$('playarea').classList.remove('hide');$('flow').innerHTML='';level='hard';sel=[];hist=[];hints=0;hlist=[];hintUse=0;chkUse=0;chkMem={};done=false;defHint=false;indHint=false;lenHint=false;t0=Date.now();ana={};medalT.forEach(clearTimeout);medalT.length=0;$('medal').innerHTML='';$('medal').className='';
   $('ld').open=false;$('game').classList.remove('hide');$('ptitle').textContent=p.t||'Untitled puzzle';pepShow(p.h||0);
   $('share').classList.add('hide');say('');
   clearInterval(tick);tick=setInterval(()=>{if(!done)$('time').textContent=fmt(Date.now()-t0)},500);
@@ -631,7 +635,7 @@ function render(){
       }
     }else{
       const k=i,p=pieces[k];
-      {if(p.pre)c.appendChild(el('span','pn b',p.pre));const b=el('button','w'+(p.made?' made':'')+(p.def&&learn?' defb':''),k===0&&!p.made?cap(p.w):p.w);b.onclick=()=>tog(k);b.disabled=done;c.appendChild(b);if(p.post)c.appendChild(el('span','pn a',p.post))}
+      {if(p.pre)c.appendChild(el('span','pn b',p.pre));const b=el('button','w'+(p.made?' made'+ckc(p):'')+(p.def&&learn?' defb':''),k===0&&!p.made?cap(p.w):p.w);b.onclick=()=>tog(k);b.disabled=done;c.appendChild(b);if(p.post)c.appendChild(el('span','pn a',p.post))}
       i++;
     }
   }
@@ -661,7 +665,7 @@ function render(){
     }
   }
   if(!done)$('sol').textContent=(level==='easy'||lenHint)?enumTxt(P):'?';
-  hintUI();$('giveup').disabled=done||(previewMode&&recording);
+  hintUI();chkUI();$('giveup').disabled=done||(previewMode&&recording);
   $('undo').disabled=!hist.length||done;$('clr').disabled=!sel.length||done;
 }
 function solved(){const rest=pieces.filter(p=>!p.def&&p.ind!=='filler'),defs=pieces.filter(p=>p.def).length;return rest.length===1&&rest[0].w.toLowerCase().replace(/[\s\-–]/g,'')===P.a.toLowerCase()&&defs===P.d.length}
@@ -697,6 +701,25 @@ function hintPress(){
   if(n.same)hlist[hlist.length-1].stage++;else hlist.push({idx:n.idx,stage:1});
   hintUse++;try{SFX.sel()}catch(e){}render();
 }
+const chkKey=p=>(p.from||[]).map(q=>q.w).join(' + ')+' > '+String(p.w).toLowerCase();
+const ckc=p=>{const v=p.made&&p.from?chkMem[chkKey(p)]:null;return v?' ck-'+v:''};
+function chkVerdict(p){
+  const f=p.from.map(q=>q.w).join(' + '),w=String(p.w).toLowerCase();
+  return P.s.some(st=>String(st.t).toLowerCase()===w&&(st.f===f||(st.src&&st.src.length===1&&st.src[0].m&&st.l!=='Original')))?'ok':'bad';
+}
+function chkCan(){return !!(P&&P.s&&P.s.length)&&!recording&&!done&&pieces.some(p=>p.made&&p.from)}
+function chkUI(){
+  const b=$('check');if(!b)return;const can=chkCan(),has=!!(P&&P.s&&P.s.length);
+  b.classList.toggle('lock',!can);b.setAttribute('aria-disabled',can?'false':'true');
+  b.dataset.tip=!has?'This puzzle has no recorded solution, so it cannot be checked.':done?'':recording?'Not available while recording.':can?'Marks each changed word green if it is part of the solution, or red if it is not.':'Change a word first, then check it.';
+}
+function chkPress(){
+  if(!chkCan())return;
+  let ok=0,bad=0;
+  pieces.forEach(p=>{if(!p.made||!p.from)return;const v=chkVerdict(p);chkMem[chkKey(p)]=v;v==='ok'?ok++:bad++});
+  chkUse++;try{SFX.sel()}catch(e){}
+  render();say((ok?'✓ '+ok+' correct':'')+(ok&&bad?' · ':'')+(bad?'✗ '+bad+' not part of the solution':''));
+}
 function hintUI(){
   const b=$('hint');if(!b)return;
   const has=!!(P&&P.s&&P.s.length),can=hintCan();
@@ -721,7 +744,8 @@ function renderHints(){
     });
     row.appendChild(L);row.appendChild(el('div','fl-arr','→'));
     const T=String(st.t),n=T.replace(/[^a-z]/gi,'').length;
-    row.appendChild(dn?el('div','fl-res',T.toUpperCase()):h.stage>=3?el('div','hbox rev',T.toUpperCase()):el('div','hbox',h.stage>=2?n+(n===1?' letter':' letters'):''));
+    const fin=T.toLowerCase().replace(/[\s\-–]/g,'')===P.a.toLowerCase();
+    row.appendChild(dn?el('div','fl-res'+(fin?' fin':''),T.toUpperCase()):h.stage>=3?el('div','hbox rev'+(fin?' fin':''),T.toUpperCase()):el('div','hbox',h.stage>=2?n+(n===1?' letter':' letters'):''));
     hb.appendChild(row);
     if(h.stage>=3){const e=el('div','hexp');e.appendChild(partsNode(explainParts(P,st)));hb.appendChild(e)}
   });
@@ -742,6 +766,7 @@ function confetti(){const LV=level,N={easy:60,medium:120,hard:200}[LV],LIFE={eas
     if(f<LIFE)requestAnimationFrame(step);else cv.remove()})();
 }
 $('hint').onclick=()=>{if(hintCan())hintPress()};
+$('check').onclick=chkPress;
 $('giveup').onclick=()=>{
   if(done)return;
   SFX.crash();
@@ -757,7 +782,7 @@ function win(){
     done=true;clearInterval(tick);sel=[];render();
     $('sol').textContent=ansDisp(P);
     const tm=fmt(Date.now()-t0);$('msg').innerHTML='<span class="win">'+stars+' Solved in '+tm+'</span>';
-    const sh=$('share');sh.value='Clue Workshop · “'+(P.t||'Untitled')+'” · solved in '+tm+(hints?' · lowered '+hints+'×':'')+(hintUse?' · '+hintUse+' hint'+(hintUse>1?'s':''):'')+' · '+level[0].toUpperCase()+level.slice(1)+' mode '+stars;
+    const sh=$('share');sh.value='Clue Workshop · “'+(P.t||'Untitled')+'” · solved in '+tm+(hints?' · lowered '+hints+'×':'')+(hintUse?' · '+hintUse+' hint'+(hintUse>1?'s':''):'')+(chkUse?' · '+chkUse+' check'+(chkUse>1?'s':''):'')+' · '+level[0].toUpperCase()+level.slice(1)+' mode '+stars;
     sh.classList.remove('hide');
   showFin(true);
   if(!previewMode){rec(Date.now()-t0,hints);try{confetti()}catch(e){}}
@@ -785,7 +810,7 @@ const NUMT=['head','tail','first','last','dropout'],dismissed=new Set();let auto
 const nOf=k=>k==='def'?1:k==='double'?2:NUMT.includes(k)?Math.max(1,+$('mn').value||1):1;
 const occ=(toks,i)=>{let n=0;for(let j=0;j<i;j++)if(norm(toks[j])===norm(toks[i]))n++;return n};
 /* Pepper difficulty: 1 green, 2 yellow, 3 orange, 4 red, 5 black with a fiery outline. Empty peppers are outlines. */
-const PEPC=['#4caf50','#f2d229','#f28c1e','#d62828','#161616'],PEPN=['Gentle','Mild','Medium','Hot','Fiery'];
+const PEPC=['#4caf50','#f2d229','#f28c1e','#d62828','#161616'],PEPN=['Gentle','Mild','Medium','Heat','Fiery'];
 function pepSVG(k,on){
   const col=PEPC[k-1],stroke=on?(k===5?'#ff6a00':'rgba(0,0,0,.35)'):'var(--mut)';
   return '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M20.5 8.5C25 8.5 27 13 25 18C22 25 13 29.500 4.500 28C9 25.500 13 21.500 14 16C15 11 17 8.500 20.500 8.500Z" fill="'+(on?col:'none')+'" stroke="'+stroke+'" stroke-width="'+(on&&k===5?2:1.6)+'" stroke-linejoin="round"/><path d="M20.500 8.500C20 5.500 22 3.500 25 3.500" fill="none" stroke="'+(on?'#2e7d32':'var(--mut)')+'" stroke-width="2" stroke-linecap="round"/></svg>';
@@ -1047,13 +1072,14 @@ function rec(ms,n,gave){
   if(P&&P.dd)markDaily(P.dd,gave);
   const h=loadHH(),e={t:P.t||'Untitled puzzle',ts:Date.now(),ms,hints:n,level,gave:!!gave,h:P.h||0};
   if(hintUse)e.hu=hintUse;
+  if(chkUse)e.ck=chkUse;
   if(P.dd)e.dd=P.dd;
   h.unshift(e);trimCodes(h);saveHH(h.slice(0,3000));try{drawArchive()}catch(err){}
   if(!P.dd){const q=P,ts=e.ts;encC(q).then(c=>{const h2=loadHH(),x=h2.find(y=>y.ts===ts&&!y.dd&&!y.code);if(x){x.code=c;trimCodes(h2);saveHH(h2)}}).catch(()=>{})}
 }
 function histMeta(x,ds){
   const n=x.gave?0:({easy:1,medium:2,hard:3}[x.level]||0);
-  return (ds||new Date(x.ts).toLocaleDateString())+' · '+fmt(x.ms)+(x.hints?' · lowered '+x.hints+'×':'')+(x.hu?' · '+x.hu+' hint'+(x.hu>1?'s':''):'')+' · '+x.level+' '+'★'.repeat(n)+'☆'.repeat(3-n)+' '+n+'/3'+(x.h?' · '+PEPN[x.h-1]+' '+x.h+'/5':'')+(x.gave?' · gave up':'');
+  return (ds||new Date(x.ts).toLocaleDateString())+' · '+fmt(x.ms)+(x.hints?' · lowered '+x.hints+'×':'')+(x.hu?' · '+x.hu+' hint'+(x.hu>1?'s':''):'')+(x.ck?' · '+x.ck+' check'+(x.ck>1?'s':''):'')+' · '+x.level+' '+'★'.repeat(n)+'☆'.repeat(3-n)+' '+n+'/3'+(x.h?' · '+PEPN[x.h-1]+' '+x.h+'/5':'')+(x.gave?' · gave up':'');
 }
 let pepFil=null;
 function drawHist(){
@@ -1080,6 +1106,7 @@ function drawHist(){
   st.appendChild(el('div','hmeta','Easy ★ '+cnt.easy+' · Medium ★★ '+cnt.medium+' · Hard ★★★ '+cnt.hard));
   if(sv.length){const best=Math.min(...sv.map(x=>x.ms)),avg=sv.reduce((a,x)=>a+x.ms,0)/sv.length;st.appendChild(el('div','hmeta','Fastest '+fmt(best)+' · Average '+fmt(avg)))}
   {const hs=sv.reduce((a,x)=>a+(x.hu||0),0),ha=fl.reduce((a,x)=>a+(x.hu||0),0);st.appendChild(el('div','hmeta','Hints used: '+ha+(sv.length?' · Average per solve '+(hs/sv.length).toFixed(1):'')))}
+  {const cs=sv.reduce((a,x)=>a+(x.ck||0),0),ca=fl.reduce((a,x)=>a+(x.ck||0),0);st.appendChild(el('div','hmeta','Checks used: '+ca+(sv.length?' · Average per solve '+(cs/sv.length).toFixed(1):'')))}
   h.forEach(x=>{
     const c=el('div','card'),r=el('div','hrow'),left=el('div');
     left.appendChild(el('strong','',x.t));
@@ -1127,14 +1154,14 @@ let previewMode=false,pvLevel='hard',pvT=null,snap=null,recording=false,curRec=[
 const solT=[];
 function takeSnap(){
   if(!P)return null;
-  return{P,pieces:JSON.stringify(pieces),sel:[...sel],hist:[...hist],hints,hlist:JSON.stringify(hlist),hintUse,elapsed:Date.now()-t0,done,level,defHint,indHint,lenHint,ana,
+  return{P,pieces:JSON.stringify(pieces),sel:[...sel],hist:[...hist],hints,hlist:JSON.stringify(hlist),hintUse,chkUse,chkMem:JSON.stringify(chkMem),elapsed:Date.now()-t0,done,level,defHint,indHint,lenHint,ana,
     fin:$('fin').innerHTML,finHide:$('fin').classList.contains('hide'),playHide:$('playarea').classList.contains('hide'),gave:$('fin').classList.contains('gave'),msg:$('msg').innerHTML,share:$('share').value,shareHide:$('share').classList.contains('hide'),time:$('time').textContent,sol:$('sol').textContent,
     medal:$('medal').innerHTML,medalCls:$('medal').className,medalN:$('medal').dataset.n,title:$('ptitle').textContent}
 }
 function putSnap(o){
   medalT.forEach(clearTimeout);medalT.length=0;clearInterval(tick);
   if(!o){P=null;$('game').classList.add('hide');$('ld').open=true;return}
-  P=o.P;pieces=JSON.parse(o.pieces);pieces.forEach((p,i)=>{if(p.pos==null)p.pos=i});sel=o.sel;hist=o.hist;hints=o.hints;hlist=JSON.parse(o.hlist||'[]');hintUse=o.hintUse||0;t0=Date.now()-o.elapsed;done=o.done;level=o.level;defHint=o.defHint;indHint=o.indHint;lenHint=o.lenHint;ana=o.ana;
+  P=o.P;pieces=JSON.parse(o.pieces);pieces.forEach((p,i)=>{if(p.pos==null)p.pos=i});sel=o.sel;hist=o.hist;hints=o.hints;hlist=JSON.parse(o.hlist||'[]');hintUse=o.hintUse||0;chkUse=o.chkUse||0;chkMem=JSON.parse(o.chkMem||'{}');t0=Date.now()-o.elapsed;done=o.done;level=o.level;defHint=o.defHint;indHint=o.indHint;lenHint=o.lenHint;ana=o.ana;
   $('game').classList.remove('hide');$('ptitle').textContent=o.title;pepShow(P&&P.h||0);$('msg').innerHTML=o.msg;
   $('fin').innerHTML=o.fin;$('fin').classList.toggle('hide',o.finHide);$('playarea').classList.toggle('hide',o.playHide);$('fin').classList.toggle('gave',o.gave);
   $('share').value=o.share;$('share').classList.toggle('hide',o.shareHide);$('time').textContent=o.time;
@@ -1231,7 +1258,7 @@ function showFin(solvedIt){
   const toks=P.c.split(/\s+/).filter(Boolean);
   $('fdef').textContent=cap(P.d.map(i=>toks[i]).filter(Boolean).map(clean).join(' ').toLowerCase());
   const tm=fmt(Date.now()-t0),stars='★'.repeat({easy:1,medium:2,hard:3}[level]);
-  $('fsum').textContent=solvedIt?stars+' Solved in '+tm+' · '+cap(level)+(hints?' · lowered '+hints+'×':'')+(hintUse?' · '+hintUse+' hint'+(hintUse>1?'s':''):''):'Gave up after '+tm;
+  $('fsum').textContent=solvedIt?stars+' Solved in '+tm+' · '+cap(level)+(hints?' · lowered '+hints+'×':'')+(hintUse?' · '+hintUse+' hint'+(hintUse>1?'s':''):'')+(chkUse?' · '+chkUse+' check'+(chkUse>1?'s':''):''):'Gave up after '+tm;
   $('fin').scrollIntoView&&$('fin').scrollIntoView({block:'nearest'});
 }
 $('fin').addEventListener('click',e=>{
