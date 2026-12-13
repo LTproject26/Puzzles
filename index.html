@@ -157,6 +157,7 @@ main.shake{animation:shake var(--d,.55s) ease-in-out}
 .hrow{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .hrow strong{font-family:var(--serif)}
 .hmeta{color:var(--mut);font-size:.9rem}
+.atick{color:#6cc27c;font-weight:700}
 .stars.s1 .sf{color:#c98445}
 .stars.s2 .sf{color:#b8bfcb}
 .stars.s3 .sf{color:var(--yel2)}
@@ -209,6 +210,7 @@ main.shake{animation:shake var(--d,.55s) ease-in-out}
 #ptitle{scroll-margin-top:14px}
 .fsum{text-align:center;color:var(--mut);margin:8px 0}
 #fin.gave #shbtn{display:none}
+.fact{justify-content:flex-end;margin:0 0 4px}
 @media(prefers-reduced-motion:reduce){.fl-row{animation:none}}
 .msg.tight{min-height:0;margin:4px 0}
 .msg.tight:empty{display:none}
@@ -270,12 +272,12 @@ main.shake{animation:shake var(--d,.55s) ease-in-out}
     <div class="msg" id="msg"></div>
     </div>
     <div id="fin" class="hide">
+      <div class="row fact"><button class="pill sm" id="replay">← Replay</button><button class="pill sm" id="shbtn">Share</button></div>
       <div class="fclue" id="fclue"></div>
       <div id="medal"></div>
       <div id="flow"></div>
       <div class="fline"><div class="fdef" id="fdef"></div><div class="fans" id="fans"></div></div>
       <div class="fsum" id="fsum"></div>
-      <div class="row" style="justify-content:center"><button class="pill" id="replay">← Replay</button><button class="pill" id="shbtn">Share</button></div>
     </div>
   </div>
 </section>
@@ -679,7 +681,16 @@ function render(){
   hintUI();chkUI();$('giveup').disabled=done||(previewMode&&recording);
   $('undo').disabled=!hist.length||done;$('clr').disabled=!sel.length||done;
 }
-function solved(){const rest=pieces.filter(p=>!p.def&&p.ind!=='filler'),defs=pieces.filter(p=>p.def).length;return rest.length===1&&rest[0].w.toLowerCase().replace(/[\s\-–]/g,'')===P.a.toLowerCase()&&defs===P.d.length}
+function solved(){
+  const rest=pieces.filter(p=>!p.def&&p.ind!=='filler'),defs=pieces.filter(p=>p.def).length,nz=x=>String(x).toLowerCase().replace(/[\s\-–]/g,'');
+  if(!rest.length||defs!==P.d.length)return false;
+  if(rest.length===1)return nz(rest[0].w)===nz(P.a);
+  /* an answer of several words may be left as several pieces; filler words are ignored */
+  if(!(P.e&&/[,\-]/.test(P.e))||nz(rest.map(p=>p.w).join(''))!==nz(P.a))return false;
+  /* either one finished piece, or exactly one piece per word of the answer (hyphenated words count as separate words): “fa st and furious” and “fastand furious” are not solved */
+  const W=[];let c=0,last=0;[...String(P.e).matchAll(/(\d+)([,\-]?)/g)].forEach(x=>{c+=+x[1];if(x[2]){W.push(c-last);last=c}});W.push(c-last);
+  return rest.length===W.length&&rest.every((p,k)=>nz(p.w).length===W[k]);
+}
 const VERB={reversal:'reversing',anagram:'rearranging the letters of',head:'selecting the first letters of',tail:'selecting the last letters of',first:'removing the first letter of',last:'removing the last letter of',outer:'selecting the outer letters of',dropout:'removing the outer letters of',double:'repeating',middle:'selecting the middle letters of',alternate:'selecting alternate letters of',half:'selecting half of'};
 function explainParts(Q,st){
   const toks=String(Q.c).split(/\s+/).filter(Boolean).map(clean),I=normI(Q.i||[]);
@@ -820,7 +831,7 @@ const NUMT=['head','tail','first','last','dropout'],dismissed=new Set();let auto
 const nOf=k=>k==='def'?1:k==='double'?2:NUMT.includes(k)?Math.max(1,+$('mn').value||1):1;
 const occ=(toks,i)=>{let n=0;for(let j=0;j<i;j++)if(norm(toks[j])===norm(toks[i]))n++;return n};
 /* Pepper difficulty: 1 green, 2 yellow, 3 orange, 4 red, 5 black with a fiery outline. Empty peppers are outlines. */
-const PEPC=['#4caf50','#f2d229','#f28c1e','#d62828','#161616'],PEPN=['Gentle','Mild','Medium','Heat','Fiery'];
+const PEPC=['#4caf50','#f2d229','#f28c1e','#d62828','#161616'],PEPN=['Heat','Heat','Heat','Heat','Heat'];
 function pepSVG(k,on){
   const col=PEPC[k-1],stroke=on?(k===5?'#ff6a00':'rgba(0,0,0,.35)'):'var(--mut)';
   return '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M20.5 8.5C25 8.5 27 13 25 18C22 25 13 29.500 4.500 28C9 25.500 13 21.500 14 16C15 11 17 8.500 20.500 8.500Z" fill="'+(on?col:'none')+'" stroke="'+stroke+'" stroke-width="'+(on&&k===5?2:1.6)+'" stroke-linejoin="round"/><path d="M20.500 8.500C20 5.500 22 3.500 25 3.500" fill="none" stroke="'+(on?'#2e7d32':'var(--mut)')+'" stroke-width="2" stroke-linecap="round"/></svg>';
@@ -831,7 +842,7 @@ function drawPep(){
   const box=$('pepbtns');box.innerHTML='';box.style.setProperty('--glow',pepGlow(rating));
   for(let k=1;k<=5;k++){
     const b=el('button','pepb'+(k<=rating?' lit':''));b.type='button';b.innerHTML=pepSVG(k,k<=rating);
-    b.setAttribute('aria-label',k+' of 5, '+PEPN[k-1]);b.dataset.tip=k+'/5 · '+PEPN[k-1];
+    b.setAttribute('aria-label','Heat '+k+' of 5');b.dataset.tip='Heat '+k+'/5';
     b.onclick=()=>{rating=(k===rating)?k-1:k;drawPep();schedulePreview()};
     box.appendChild(b);
   }
@@ -839,7 +850,7 @@ function drawPep(){
 function pepShow(h){
   const box=$('pepshow');box.innerHTML='';
   if(!h){box.classList.add('hide');return}
-  box.classList.remove('hide');box.style.setProperty('--glow',pepGlow(h));box.title=h+'/5 · '+PEPN[h-1];
+  box.classList.remove('hide');box.style.setProperty('--glow',pepGlow(h));box.title='Heat '+h+'/5';
   for(let k=1;k<=5;k++){const d=el('span',k<=h?'lit':'');d.innerHTML=pepSVG(k,k<=h);box.appendChild(d)}
 }
 drawPep();
@@ -890,8 +901,13 @@ function chips(){
 function autoMark(){
   const toks=$('bc').value.split(/\s+/).filter(Boolean),E=lexEntries();let n=0;
   Object.keys(bm).forEach(k=>{const v=bm[k];if(v&&v.a&&v.g!==curG)delete bm[k]});
-  E.forEach(e=>{for(let i=0;i+e.ph.length<=toks.length;i++){
-    if(e.ph.every((w,k)=>!bm[i+k]&&norm(toks[i+k])===w&&!dismissed.has(w+'#'+occ(toks,i+k)))){const g=++gctr;e.ph.forEach((_,k)=>{bm[i+k]={t:e.t,n:e.n,g,a:true}});n++}}});
+  const run=(list,adj)=>{let c=0;list.forEach(e=>{for(let i=0;i+e.ph.length<=toks.length;i++){
+    if(!e.ph.every((w,k)=>!bm[i+k]&&norm(toks[i+k])===w&&!dismissed.has(w+'#'+occ(toks,i+k))))continue;
+    if(adj){const L=bm[i-1],R=bm[i+e.ph.length];if(!((L&&L.t!=='def')||(R&&R.t!=='def')))continue}
+    const g=++gctr;e.ph.forEach((_,k)=>{bm[i+k]={t:e.t,n:e.n,g,a:true}});c++}});return c};
+  n=run(E.filter(e=>e.t!=='filler'));
+  /* filler words are only marked when they sit right next to a marked indicator */
+  const F=E.filter(e=>e.t==='filler');for(let k=0;k<6&&run(F,true);k++);
   return n;
 }
 $('bc').oninput=()=>{
@@ -1011,7 +1027,7 @@ async function initLex(){
 }
 drawLex();initLex();
 $('auto').onclick=()=>{
-  const n=autoMark();
+  dismissed.clear();const n=autoMark();
   chips();$('bmsg').textContent=n?'Marked '+n+' indicator'+(n===1?'':'s')+'. Check they’re right and tap any to unmark.':'No known indicators found. Add words to indicators.json.';
 };
 $('edit').onclick=async()=>{
@@ -1080,7 +1096,10 @@ function saveHH(h){try{localStorage.setItem('cw-hist',JSON.stringify(h))}catch(e
 function trimCodes(h){let n=0;h.forEach(x=>{if(x.code){n++;if(n>50)delete x.code}})}
 function rec(ms,n,gave){
   if(P&&P.dd)markDaily(P.dd,gave);
-  const h=loadHH(),e={t:P.t||'Untitled puzzle',ts:Date.now(),ms,hints:n,level,gave:!!gave,h:P.h||0};
+  const h=loadHH(),key=P.dd||('p:'+P.c+'|'+P.a);
+  /* only the first attempt at a puzzle, solved or given up, is kept; replays are not recorded */
+  if(h.some(x=>x.k===key||(P.dd&&x.dd===P.dd)||(!P.dd&&!x.k&&!x.dd&&x.t===(P.t||'Untitled puzzle'))))return;
+  const e={t:P.t||'Untitled puzzle',ts:Date.now(),ms,level,gave:!!gave,h:P.h||0,k:key};
   if(hintUse)e.hu=hintUse;
   if(chkUse)e.ck=chkUse;
   if(P.dd)e.dd=P.dd;
@@ -1090,7 +1109,7 @@ function rec(ms,n,gave){
 function starsNode(n){const st=el('span','stars s'+n);for(let k=0;k<3;k++)st.appendChild(el('span',k<n?'sf':'sg','★'));return st}
 function histMeta(x,ds){
   const n=x.gave?0:({easy:1,medium:2,hard:3}[x.level]||0),f=document.createDocumentFragment();
-  f.appendChild(document.createTextNode((ds||new Date(x.ts).toLocaleDateString())+' · '+fmt(x.ms)+(x.hints?' · lowered '+x.hints+'×':'')+(x.hu?' · '+x.hu+' hint'+(x.hu>1?'s':''):'')+(x.ck?' · '+x.ck+' check'+(x.ck>1?'s':''):'')+' · '));
+  f.appendChild(document.createTextNode((ds||new Date(x.ts).toLocaleDateString())+' · '+fmt(x.ms)+(x.hu?' · hints: '+x.hu:'')+(x.ck?' · checks: '+x.ck:'')+' · '));
   f.appendChild(starsNode(n));
   f.appendChild(document.createTextNode((x.h?' · '+PEPN[x.h-1]+' '+x.h+'/5':'')+(x.gave?' · gave up':'')));
   return f;
@@ -1107,7 +1126,7 @@ function drawHist(){
     const b=el('button','pf'+(pepFil===k?' psel':''));b.type='button';b.setAttribute('aria-pressed',pepFil===k?'true':'false');
     b.style.setProperty('--pc',k?(k===5?'#ff6a00':PEPC[k-1]):'var(--mut)');
     b.innerHTML=(k?pepSVG(k,true):'<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="4" fill="var(--mut)"/></svg>')+'<span>'+per[k]+'</span>';
-    b.dataset.tip=(k?k+'/5 · '+PEPN[k-1]:'No rating')+' · '+per[k]+' solved'+(pepFil===k?' · tap to clear':'');
+    b.dataset.tip=(k?'Heat '+k+'/5':'No rating')+' · '+per[k]+' solved'+(pepFil===k?' · tap to clear':'');
     b.onclick=e=>{e.stopPropagation();pepFil=pepFil===k?null:k;drawHist()};
     fr.appendChild(b);
   }
@@ -1146,7 +1165,7 @@ let armed=false;
 $('hclr').onclick=()=>{
   const b=$('hclr');
   if(!armed){armed=true;b.textContent='Tap again to clear';setTimeout(()=>{armed=false;b.textContent='Clear history'},3000);return}
-  saveHH([]);armed=false;b.textContent='Clear history';drawHist();
+  saveHH([]);try{localStorage.removeItem('cw-daily')}catch(e){}try{drawDaily();drawArchive()}catch(e){}armed=false;b.textContent='Clear history';drawHist();
 };
 function customCombos(){return $('bcx').value.split('\n').map(l=>l.split('=')).filter(x=>x.length===2&&x[0].trim()&&x[1].trim()).map(x=>{const sp=splitInd(x[0]),lm=sp[0].match(/^\s*custom\s*\(([^)]*)\)\s*$/i),ind=lm?'':norm(sp[0]),pc=sp[1];const r=[pc.split('+').map(t=>norm(t)).filter(Boolean),x[1].split(/[|,]/).map(t=>t.trim()).filter(Boolean),ind];if(lm&&lm[1].trim())r.push(lm[1].trim());return r}).filter(x=>x[0].length&&x[1].length)}
 $('mk').onchange=()=>{
@@ -1249,9 +1268,8 @@ function showSolution(){
 /* Finish screen */
 function cap(w){return w?w.charAt(0).toUpperCase()+w.slice(1):w}
 function flowFromPieces(){
-  const rest=pieces.find(q=>!q.def),out=[];
-  (function walk(q){if(!q||!q.from)return;q.from.forEach(walk);out.push({src:q.from.map(x=>({w:x.w,i:x.ind?1:0,m:x.made?1:0})),t:q.w})})(rest);
-  if(out.length)out[out.length-1].fin=true;
+  const out=[];
+  pieces.filter(q=>!q.def&&q.ind!=='filler').forEach(q=>{const n0=out.length;(function walk(q){if(!q||!q.from)return;q.from.forEach(walk);out.push({src:q.from.map(x=>({w:x.w,i:x.ind?1:0,m:x.made?1:0})),t:q.w})})(q);if(out.length>n0)out[out.length-1].fin=true});
   return out;
 }
 const fT=[];
@@ -1276,7 +1294,7 @@ function showFin(solvedIt){
     if(solvedIt){
       const n={easy:1,medium:2,hard:3}[level],nm='“'+(P.t||'Untitled')+'”';
       fs.appendChild(document.createTextNode(nm+' · Solved in '+tm+' · '));fs.appendChild(starsNode(n));
-      fs.appendChild(document.createTextNode((hints?' · lowered '+hints+'×':'')+' hints: '+hintUse+' checks: '+chkUse));
+      fs.appendChild(document.createTextNode(' hints: '+hintUse+' checks: '+chkUse));
       shareTxt=nm+' · solved in '+tm+' · '+'★'.repeat(n)+'☆'.repeat(3-n)+' hints: '+hintUse+' checks: '+chkUse+'\n'+location.href.split('#')[0].split('?')[0];
     }else{fs.textContent='Gave up after '+tm;shareTxt=''}}
   $('fin').scrollIntoView&&$('fin').scrollIntoView({block:'nearest'});
@@ -1376,7 +1394,7 @@ drawTut();
 let dailyData=null;
 const todayKey=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Paris'}).format(new Date());
 function dState(){try{return JSON.parse(localStorage.getItem('cw-daily')||'{}')||{}}catch(e){return{}}}
-function markDaily(k,gave){try{const o=dState();if(o[k]!=='solved')o[k]=gave?'gave':'solved';localStorage.setItem('cw-daily',JSON.stringify(o))}catch(e){}drawDaily()}
+function markDaily(k,gave){try{const o=dState();if(!o[k])o[k]=gave?'gave':'solved';localStorage.setItem('cw-daily',JSON.stringify(o))}catch(e){}drawDaily()}
 function drawDaily(){
   const k=todayKey(),code=dailyData&&typeof dailyData[k]==='string'&&dailyData[k];
   $('daily').classList.toggle('hide',!code);
@@ -1549,10 +1567,10 @@ async function drawArchive(){
   const h=loadHH(),st=dState(),list=$('alist');list.innerHTML='';
   vis.forEach(k=>{
     const es=h.filter(x=>x.dd===k),sv=es.filter(x=>!x.gave).sort((a,b)=>({easy:1,medium:2,hard:3}[b.level]||0)-({easy:1,medium:2,hard:3}[a.level]||0)||a.ms-b.ms);
-    const best=sv[0]||es[0],ds=new Date(k+'T12:00:00').toLocaleDateString();
+    const first=a=>a.slice().sort((x,y)=>x.ts-y.ts)[0],best=first(es.filter(x=>!x.gave))||first(es),ds=new Date(k+'T12:00:00').toLocaleDateString();
     const c=el('div','card'),r=el('div','hrow'),left=el('div');
-    left.appendChild(el('strong','',archTitle[k]||'Daily puzzle'));
-    {const m=el('div','hmeta');if(best)m.appendChild(histMeta(best,ds));else m.textContent=ds+(st[k]==='solved'?' · ✓ solved':st[k]==='gave'?' · gave up':' · not played');left.appendChild(m)}
+    {const t=el('strong','',archTitle[k]||'Daily puzzle');if(st[k]==='solved'||(best&&!best.gave)){t.appendChild(document.createTextNode(' '));t.appendChild(el('span','atick','✓'))}left.appendChild(t)}
+    {const m=el('div','hmeta');if(best)m.appendChild(histMeta(best,ds));else m.textContent=ds+(st[k]==='solved'?'':st[k]==='gave'?' · gave up':' · not played');left.appendChild(m)}
     const b=el('button','pill sm',best||st[k]?'Play again':'Play');
     b.onclick=async()=>{try{const q=await decC(dailyData[k]);q.dd=k;q.t=q.t||'Daily puzzle';show('P');load(q);focusGame()}catch(e){}};
     r.appendChild(left);r.appendChild(b);c.appendChild(r);list.appendChild(c);
