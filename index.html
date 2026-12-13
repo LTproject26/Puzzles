@@ -16,6 +16,8 @@
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.4 var(--sans)}
+html,body,main{overflow-anchor:none}
+#opts{display:flow-root}
 main{max-width:560px;margin:0 auto;padding:14px 14px 48px}
 .hide{display:none!important}
 .top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
@@ -277,7 +279,6 @@ main.shake{animation:shake var(--d,.55s) ease-in-out}
       <div id="flow"></div>
       <div class="fline"><div class="fdef" id="fdef"></div><div class="fans" id="fans"></div></div>
       <div class="fsum" id="fsum"></div>
-      <div class="fsum hide" id="fpeople"></div>
       <div class="row fact"><button class="pill sm" id="replay">← Replay</button><button class="pill sm" id="shbtn">Share</button></div>
     </div>
   </div>
@@ -501,8 +502,9 @@ function focusGame(){const go=b=>{const t=$('ptitle');if(!t||$('game').classList
 const say=t=>{$('msg').textContent=t};
 const fmt=ms=>{const s=Math.floor(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 
+let optsMax=0;
 function load(p){
-  justCounted=false;
+  optsMax=0;
   p.r=(p.r||[]).map(x=>[x[0],Array.isArray(x[1])?x[1]:[x[1]]]);p.i=normI(p.i||[]);p.x=p.x||[];P=p;
   const toks=p.c.split(/\s+/).filter(Boolean);
   pieces=toks.map((w,i)=>{const gi=p.i.findIndex(x=>x.w.includes(i)),gp=gi>=0?p.i[gi]:null;return{pos:i,w:clean(w),pre:(w.match(/^[.,;:!?"“”()]+/)||[''])[0],post:(w.match(/[.,;:!?"“”()]+$/)||[''])[0],def:p.d.includes(i),made:false,ind:gp?gp.t:null,n:gp?gp.n||1:1,ig:gp?gi:null,gs:gp?gp.w.length:0}});
@@ -655,7 +657,7 @@ function render(){
     }
   }
   joinSel();
-  const box=$('opts');box.innerHTML='';
+  const box=$('opts');if(box.offsetHeight>optsMax)optsMax=box.offsetHeight;box.style.minHeight=optsMax?optsMax+'px':'';box.innerHTML='';
   if(!done&&sel.length){
     const pl=plan();
     const rows=[];let curw=null,orig=null;
@@ -1101,17 +1103,6 @@ function celebrate(){
 function loadHH(){try{return JSON.parse(localStorage.getItem('cw-hist')||'[]')||[]}catch(e){return[]}}
 function saveHH(h){try{localStorage.setItem('cw-hist',JSON.stringify(h))}catch(e){}}
 function trimCodes(h){let n=0;h.forEach(x=>{if(x.code){n++;if(n>50)delete x.code}})}
-/* anonymous counts only (GoatCounter events): result, stars, time in minutes and seconds, hints and checks used. No names, no ids. */
-function stat(e){
-  try{
-    if(!window.goatcounter||!goatcounter.count)return;
-    const id=P&&P.dd?P.dd:'custom',ev=(k,t)=>goatcounter.count({path:'puzzle/'+id+'/'+k,title:t||k,event:true});
-    ev(e.gave?'gave-up':'solved');if(!e.gave)justCounted=true;
-    if(!e.gave){ev('stars-'+({easy:1,medium:2,hard:3}[e.level]||0));{const t=Math.round(e.ms/1000);ev(t>=1800?'time-30m+':'time-'+Math.floor(t/60)+'m'+String(t%60).padStart(2,'0')+'s')}}
-    if(e.hu)ev('hints-'+e.hu);
-    if(e.ck)ev('checks-'+e.ck);
-  }catch(err){}
-}
 function rec(ms,n,gave){
   if(P&&P.dd)markDaily(P.dd,gave);
   const h=loadHH(),key=P.dd||('p:'+P.c+'|'+P.a);
@@ -1120,7 +1111,6 @@ function rec(ms,n,gave){
   const e={t:P.t||'Untitled puzzle',ts:Date.now(),ms,level,gave:!!gave,h:P.h||0,k:key};
   if(hintUse)e.hu=hintUse;
   if(chkUse)e.ck=chkUse;
-  stat(e);
   if(P.dd)e.dd=P.dd;
   h.unshift(e);trimCodes(h);saveHH(h.slice(0,3000));try{drawArchive()}catch(err){}
   if(!P.dd){const q=P,ts=e.ts;encC(q).then(c=>{const h2=loadHH(),x=h2.find(y=>y.ts===ts&&!y.dd&&!y.code);if(x){x.code=c;trimCodes(h2);saveHH(h2)}}).catch(()=>{})}
@@ -1292,23 +1282,7 @@ function flowFromPieces(){
   return out;
 }
 const fT=[];
-/* how many people have solved today's (daily) puzzle, read from GoatCounter's public visitor counter */
-async function peopleCount(id,el0){
-  const nm='puzzle/'+id+'/solved',base='https://clueworkshop.goatcounter.com/counter/';
-  for(const q of [encodeURIComponent(nm),encodeURIComponent('/'+nm)]){
-    try{
-      const r=await fetch(base+q+'.json',{cache:'no-store'});if(!r.ok)continue;
-      const j=await r.json();let n=parseInt(String(j.count).replace(/\D/g,''),10);if(isNaN(n))continue;
-      if(!P||P.dd!==id||$('fin').classList.contains('hide'))return;
-      if(justCounted&&n<1)n=1;
-      if(n<1)return;
-      el0.textContent=n===1?'1 person has solved this puzzle':n.toLocaleString('en-GB')+' people have solved this puzzle';
-      el0.classList.remove('hide');return;
-    }catch(err){}
-  }
-}
 function showFin(solvedIt){
-  {const fp=$('fpeople');fp.textContent='';fp.classList.add('hide');if(solvedIt&&P&&P.dd&&!previewMode)peopleCount(P.dd,fp)}
   fT.forEach(clearTimeout);fT.length=0;
   const steps=solvedIt?flowFromPieces():(P.s||[]).map((st,i,a)=>({src:st.src||String(st.f).split(' + ').map(w=>({w,i:0,m:0})),t:st.t,fin:i===a.length-1}));
   $('playarea').classList.add('hide');$('fin').classList.remove('hide');$('fin').classList.toggle('gave',!solvedIt);
@@ -1615,7 +1589,5 @@ async function drawArchive(){
 $('arch').addEventListener('toggle',()=>{if($('arch').open)drawArchive()});
 $('amore').onclick=()=>{archShown+=30;drawArchive()};
 </script>
-<script data-goatcounter="https://clueworkshop.goatcounter.com/count"
-        async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>
