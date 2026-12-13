@@ -206,6 +206,7 @@ main.shake{animation:shake var(--d,.55s) ease-in-out}
 .fline{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:6px 22px;margin:20px 0 16px}
 .fans{font:700 2.6rem var(--sans);color:#7a86f0;text-align:center;margin:0}
 .fdef{font:400 1.6rem var(--serif);text-align:center;border-bottom:2px solid var(--fg);width:fit-content;margin:0;padding:0 6px}
+#ptitle{scroll-margin-top:14px}
 .fsum{text-align:center;color:var(--mut);margin:8px 0}
 #fin.gave #shbtn{display:none}
 @media(prefers-reduced-motion:reduce){.fl-row{animation:none}}
@@ -493,6 +494,7 @@ let shareTxt='',P=null,pieces=[],sel=[],hist=[],hints=0,t0=0,done=false,level='h
 
 function show(v){['P','B','T','I','H'].forEach(k=>{$('v'+k).classList.toggle('hide',v!==k);$('t'+k).classList.toggle('on',v===k)});if(v!=='T'){leaveTut();stopDemo()}if(v==='B')enterPreview();else leavePreview();if(v==='T'){enterTut();startDemo()}}
 $('tP').onclick=()=>show('P');$('tB').onclick=()=>show('B');$('tT').onclick=()=>show('T');$('tI').onclick=()=>show('I');$('bind').onclick=()=>show('I');$('ibuild').onclick=()=>show('B');$('tH').onclick=()=>{show('H');drawHist()};
+function focusGame(){const go=b=>{const t=$('ptitle');if(!t||$('game').classList.contains('hide'))return;if(b==='smooth'||Math.abs(t.getBoundingClientRect().top-14)>6){try{t.scrollIntoView({block:'start',behavior:b})}catch(e){t.scrollIntoView()}}};setTimeout(()=>go('smooth'),60);setTimeout(()=>go('auto'),700)}
 const say=t=>{$('msg').textContent=t};
 const fmt=ms=>{const s=Math.floor(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 
@@ -807,7 +809,7 @@ $('lpaste').onclick=async()=>{
 $('eclear').onclick=()=>{$('ecode').value='';$('emsg').textContent='';$('ecode').focus()};
 $('lclear').onclick=()=>{$('code').value='';$('loadMsg').textContent='';$('code').focus()};
 $('load').onclick=async()=>{
-  try{const p=await decC($('code').value);if(!p.c||!p.a||!Array.isArray(p.d))throw 0;$('loadMsg').textContent='';load(p)}
+  try{const p=await decC($('code').value);if(!p.c||!p.a||!Array.isArray(p.d))throw 0;$('loadMsg').textContent='';load(p);focusGame()}
   catch(e){$('loadMsg').textContent='That code doesn’t look right. Ask your friend to send it again.'}
 };
 
@@ -1131,7 +1133,7 @@ function drawHist(){
           let q;
           if(x.code)q=await decC(x.code);
           else{const cd=dailyData&&dailyData[x.dd];if(!cd){b.textContent='Unavailable';return}q=await decC(cd);q.dd=x.dd;q.t=q.t||'Daily puzzle'}
-          load(q);show('P');
+          load(q);show('P');focusGame();
         }catch(e){}
       };
       r.appendChild(b);
@@ -1388,7 +1390,7 @@ async function initDaily(){
 }
 $('dplay').onclick=async()=>{
   const k=todayKey();if(!dailyData||!dailyData[k])return;
-  try{const q=await decC(dailyData[k]);q.dd=k;q.t=q.t||'Daily puzzle';show('P');load(q)}
+  try{const q=await decC(dailyData[k]);q.dd=k;q.t=q.t||'Daily puzzle';show('P');load(q);focusGame()}
   catch(e){$('dsub').textContent='Today’s puzzle could not be loaded. Try again later.'}
 };
 const dailyP=initDaily();
@@ -1552,7 +1554,7 @@ async function drawArchive(){
     left.appendChild(el('strong','',archTitle[k]||'Daily puzzle'));
     {const m=el('div','hmeta');if(best)m.appendChild(histMeta(best,ds));else m.textContent=ds+(st[k]==='solved'?' · ✓ solved':st[k]==='gave'?' · gave up':' · not played');left.appendChild(m)}
     const b=el('button','pill sm',best||st[k]?'Play again':'Play');
-    b.onclick=async()=>{try{const q=await decC(dailyData[k]);q.dd=k;q.t=q.t||'Daily puzzle';show('P');load(q)}catch(e){}};
+    b.onclick=async()=>{try{const q=await decC(dailyData[k]);q.dd=k;q.t=q.t||'Daily puzzle';show('P');load(q);focusGame()}catch(e){}};
     r.appendChild(left);r.appendChild(b);c.appendChild(r);list.appendChild(c);
   });
   $('amore').classList.toggle('hide',keys.length<=archShown);
